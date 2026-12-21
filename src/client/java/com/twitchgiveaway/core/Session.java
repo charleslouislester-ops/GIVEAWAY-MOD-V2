@@ -17,7 +17,7 @@ public final class Session {
 
 	public static final Session I = new Session();
 	public static final long WINNER_SHOW_MS = 25_000;
-	public static final long POPUP_MS = 2_600;
+	public static final long POPUP_MS = 6_500;
 
 	public Phase phase = Phase.IDLE;
 	public int gameIndex;
