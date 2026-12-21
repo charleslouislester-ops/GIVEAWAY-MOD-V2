@@ -105,7 +105,8 @@ public final class GiveawayHud {
 	// ---- game arena in the middle of the screen ----
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
 		int aw = (int) (Math.min(sw * 0.66, 580) * Config.arenaScale), ah = (int) (Math.min(sh * 0.68, 350) * Config.arenaScale);
-		int ax = (sw - aw) / 2, ay = (sh - ah) / 2;
+		int ax = Config.arenaX < 0 ? (sw - aw) / 2 : Math.max(0, Math.min(sw - aw, Config.arenaX));
+		int ay = Config.arenaY < 0 ? (sh - ah) / 2 : Math.max(0, Math.min(sh - ah, Config.arenaY));
 		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, 0x553F2670);
 		c.fill(ax, ay, ax + aw, ay + ah, 0xE90C0A16);
 		c.fill(ax, ay, ax + aw, ay + 3, 0xFFB46BFF);
