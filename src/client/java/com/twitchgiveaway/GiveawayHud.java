@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.lwjgl.glfw.GLFW;
 
 /** Top-right giveaway widget, join pop-ups, and the on-screen game arena. */
 public final class GiveawayHud {
@@ -63,15 +62,12 @@ public final class GiveawayHud {
 
 	private static void updateHudDrag(Minecraft mc, int sw, int sh) {
 		if (!Config.hudMoveMode) { draggingHud = false; return; }
-		long handle = mc.getWindow().getWindow();
-		double[] cx = new double[1], cy = new double[1];
-		GLFW.glfwGetCursorPos(handle, cx, cy);
-		double screenX = cx[0] * sw / Math.max(1.0, mc.getWindow().getScreenWidth());
-		double screenY = cy[0] * sh / Math.max(1.0, mc.getWindow().getScreenHeight());
+		double screenX = mc.mouseHandler.xpos() * sw / Math.max(1.0, mc.getWindow().getScreenWidth());
+		double screenY = mc.mouseHandler.ypos() * sh / Math.max(1.0, mc.getWindow().getScreenHeight());
 		double scale = Math.max(0.35, Config.hudScale);
 		double mx = sw / 2.0 + (screenX - sw / 2.0) / scale;
 		double my = sh / 2.0 + (screenY - sh / 2.0) / scale;
-		boolean down = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		boolean down = mc.mouseHandler.isLeftPressed();
 		int x = Config.hudX < 0 ? sw - 196 : Config.hudX;
 		int y = Config.hudY;
 		if (down && !draggingHud && mx >= x && mx <= x + 188 && my >= y && my <= y + 70) {
