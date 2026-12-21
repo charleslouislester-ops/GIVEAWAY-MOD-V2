@@ -37,7 +37,7 @@ public final class LayoutPositionScreen extends Screen {
         g.fill(0, 0, sw, sh, 0xB8000000);
         g.fill(0, 0, sw, 3, 0xFFB46BFF);
         g.text(this.font, "POSITION " + target.name(), sw / 2 - 62, 18, 0xFFFFD76A, true);
-        g.text(this.font, "Only this element is shown. Drag it to reposition.", sw / 2 - 145, 36, 0xFFE5DDF0, false);
+        g.text(this.font, target == Target.PANEL ? "Click and drag anywhere to move the panel.", sw / 2 - 145, 36, 0xFFE5DDF0, false : "Only this element is shown. Drag it to reposition.", sw / 2 - 145, 36, 0xFFE5DDF0, false);
         if (target == Target.PANEL) drawPanel(g, 0xF2100D1B, 0xFFB46BFF);
         else if (target == Target.ARENA) drawArena(g, 0xF20C0A16, 0xFFB46BFF);
         else drawHud(g, 0xF2100D1B, 0xFFB46BFF);
@@ -94,13 +94,12 @@ public final class LayoutPositionScreen extends Screen {
                 double scale = Config.dashboardScale;
                 double x = panelLeft() - 10 * scale;
                 double y = panelTop() - 8 * scale;
-                double w = 360 * scale, h = 414 * scale;
-                if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
-                    dragging = true;
-                    grabX = mx - x;
-                    grabY = my - y;
-                    return true;
-                }
+                // This editor contains no controls: any left-click grabs the panel.
+                // Keeping the click offset prevents the panel snapping its corner to the cursor.
+                dragging = true;
+                grabX = mx - x;
+                grabY = my - y;
+                return true;
             } else {
                 if (target == Target.HUD) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
                 int x, y, w, h;
