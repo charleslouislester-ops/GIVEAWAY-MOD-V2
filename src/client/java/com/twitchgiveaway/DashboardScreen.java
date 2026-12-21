@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** The L-key dashboard: connect Twitch, pick a game, set prize + join time, start. */
@@ -115,20 +116,22 @@ public class DashboardScreen extends Screen {
 	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mouseX = event.x(), mouseY = event.y();
 		double ux = unscaleX(mouseX), uy = unscaleY(mouseY);
-		if (button == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
+		if (event.button() == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
 			draggingPanel = true;
 			dragMouseX = mouseX; dragMouseY = mouseY;
 			dragStartLeft = left; dragStartTop = top;
 			return true;
 		}
-		return super.mouseClicked(ux, uy, button);
+		return super.mouseClicked(new MouseButtonEvent(ux, uy, event.button()), doubleClick);
 	}
 
 	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-		if (draggingPanel && button == 0) {
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		double mouseX = event.x(), mouseY = event.y();
+		if (draggingPanel && event.button() == 0) {
 			int nx = Math.max(4, Math.min(this.width - PANEL_W - 4, dragStartLeft + (int) ((mouseX - dragMouseX) / Config.dashboardScale)));
 			int ny = Math.max(4, Math.min(this.height - 414, dragStartTop + (int) ((mouseY - dragMouseY) / Config.dashboardScale)));
 			int dx = nx - left, dy = ny - top;
@@ -143,13 +146,13 @@ public class DashboardScreen extends Screen {
 			Config.save();
 			return true;
 		}
-		return super.mouseDragged(unscaleX(mouseX), unscaleY(mouseY), button, dragX / Config.dashboardScale, dragY / Config.dashboardScale);
+		return super.mouseDragged(new MouseButtonEvent(unscaleX(mouseX), unscaleY(mouseY), event.button()), dragX / Config.dashboardScale, dragY / Config.dashboardScale);
 	}
 
 	@Override
-	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		if (button == 0 && draggingPanel) { draggingPanel = false; return true; }
-		return super.mouseReleased(unscaleX(mouseX), unscaleY(mouseY), button);
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (event.button() == 0 && draggingPanel) { draggingPanel = false; return true; }
+		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.button()));
 	}
 
 	private void saveFields() {
