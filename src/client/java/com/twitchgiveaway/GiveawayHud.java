@@ -155,7 +155,7 @@ public final class GiveawayHud {
 			float revealScale = (float) (0.72 + 0.28 * (reveal * reveal * (3 - 2 * reveal)));
 			float scale = 2.5f * revealScale;
 			int nameW = (int) (c.textWidth(name) * scale);
-			int bw = Math.min(aw - 12, Math.max(nameW + 40, 220)), bh = s.prize.isEmpty() ? 74 : 92;
+			int bw = Math.min(aw - 12, Math.max(nameW + 40, 220)), bh = s.prize.isEmpty() ? 116 : 132;
 			int bx = ax + (aw - bw) / 2, by = ay + (ah - bh) / 2;
 			int glow = (int) (0x35 + 0x45 * (0.5 + 0.5 * Math.sin(elapsed / 180.0)));
 			c.fill(bx - 5, by - 5, bx + bw + 5, by + bh + 5, (glow << 24) | 0x00FFC8);
@@ -164,13 +164,35 @@ public final class GiveawayHud {
 			c.fill(bx, by, bx + bw, by + 3, 0xFFFFD76A);
 			c.outline(bx, by, bw, bh, 0xFFFFD76A);
 			String head = "WINNER";
-			c.textScaled(head, bx + (bw - (int) (c.textWidth(head) * 1.5f)) / 2, by + 8, 0xFFFFD76A, 1.5f);
+			c.textScaled(head, bx + (bw - (int) (c.textWidth(head) * 1.5f)) / 2, by + 6, 0xFFFFD76A, 1.5f);
+			double portraitProgress = Math.min(1.0, elapsed / 2800.0);
+			int portraitSize = (int) (14 + 38 * (portraitProgress * portraitProgress * (3 - 2 * portraitProgress)));
+			drawWinnerPortrait(c, name, bx + bw / 2, by + 48, portraitSize);
 			if (nameW > bw - 12) scale = Math.max(1f, (bw - 12f) / c.textWidth(name));
-			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 28, G.colorFor(name), scale);
+			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 78, G.colorFor(name), Math.min(1.25f, scale));
 			if (!s.prize.isEmpty()) {
 				String p = "Prize: " + G.cut(c, s.prize, bw - 30);
-				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 16, 0xFF79E6B4);
+				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 15, 0xFF79E6B4);
 			}
 		}
+	}
+
+	private static void drawWinnerPortrait(Canvas c, String name, int cx, int cy, int size) {
+		int cell = Math.max(1, size / 8);
+		int actual = cell * 8;
+		int x = cx - actual / 2, y = cy - actual / 2;
+		int hair = G.colorFor(name);
+		int skin = 0xFFFFC58E;
+		c.fill(x - 2, y - 2, x + actual + 2, y + actual + 2, 0xAA000000);
+		for (int row = 0; row < 8; row++) {
+			for (int col = 0; col < 8; col++) {
+				int color = skin;
+				if (row <= 1 || (row == 2 && (col <= 1 || col >= 6))) color = hair;
+				if (row == 4 && (col == 2 || col == 5)) color = 0xFF25202A;
+				if (row == 6 && col >= 3 && col <= 4) color = 0xFF8E4141;
+				c.fill(x + col * cell, y + row * cell, x + (col + 1) * cell, y + (row + 1) * cell, color);
+			}
+		}
+		c.outline(x - 1, y - 1, actual + 2, actual + 2, 0xFFFFD76A);
 	}
 }
