@@ -57,7 +57,7 @@ public final class GiveawayHud {
 
 	// ---- top-right widget ----
 	private static int drawWidget(Canvas c, Session s, int sw) {
-		int w = 188, x = sw - w - 8, y = 8, pad = 7;
+		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX)), y = Math.max(0, Math.min( sh - 90, Config.hudY)), pad = 7;
 		List<Line> lines = new ArrayList<>();
 		String prize = s.prize.isEmpty() ? "" : G.cut(c, s.prize, w - 2 * pad - 52);
 		lines.add(new Line(s.prize.isEmpty() ? "✦ TWITCH GIVEAWAY" : "✦ " + prize, 0xFFCC9BFF));
@@ -96,7 +96,7 @@ public final class GiveawayHud {
 		if (left <= 0) return;
 		double a = Math.min(1.0, left / 400.0);
 		String text = "+ " + s.popupName + " joined";
-		int w = 188, x = sw - w - 8, y = widgetBottom + 5;
+		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX)), y = widgetBottom + 5;
 		c.fill(x, y, x + w, y + 16, G.alpha(0xFF1E3A1E, 0.85 * a));
 		c.outline(x, y, w, 16, G.alpha(0xFF55FF55, a));
 		c.text(G.cut(c, text, w - 10), x + 5, y + 4, G.alpha(0xFFFFFFFF, Math.max(0.2, a)));
@@ -104,7 +104,7 @@ public final class GiveawayHud {
 
 	// ---- game arena in the middle of the screen ----
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
-		int aw = (int) Math.min(sw * 0.66, 580), ah = (int) Math.min(sh * 0.68, 350);
+		int aw = (int) (Math.min(sw * 0.66, 580) * Config.arenaScale), ah = (int) (Math.min(sh * 0.68, 350) * Config.arenaScale);
 		int ax = (sw - aw) / 2, ay = (sh - ah) / 2;
 		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, 0x553F2670);
 		c.fill(ax, ay, ax + aw, ay + ah, 0xE90C0A16);
@@ -126,10 +126,14 @@ public final class GiveawayHud {
 			}
 		if (s.phase == Session.Phase.WINNER) {
 			String name = String.valueOf(s.winnerName);
-			float scale = 2.5f;
+			double reveal = Math.min(1.0, elapsed / 1800.0);
+			float revealScale = (float) (0.72 + 0.28 * (reveal * reveal * (3 - 2 * reveal)));
+			float scale = 2.5f * revealScale;
 			int nameW = (int) (c.textWidth(name) * scale);
 			int bw = Math.min(aw - 12, Math.max(nameW + 40, 220)), bh = s.prize.isEmpty() ? 74 : 92;
 			int bx = ax + (aw - bw) / 2, by = ay + (ah - bh) / 2;
+			int glow = (int) (0x35 + 0x45 * (0.5 + 0.5 * Math.sin(elapsed / 180.0)));
+			c.fill(bx - 5, by - 5, bx + bw + 5, by + bh + 5, (glow << 24) | 0x00FFC8);
 			c.fill(bx - 3, by - 3, bx + bw + 3, by + bh + 3, 0x66FFC857);
 			c.fill(bx, by, bx + bw, by + bh, 0xF20D0A18);
 			c.fill(bx, by, bx + bw, by + 3, 0xFFFFD76A);
