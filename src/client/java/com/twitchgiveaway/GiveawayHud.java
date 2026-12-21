@@ -49,33 +49,34 @@ public final class GiveawayHud {
 
 	// ---- top-right widget ----
 	private static int drawWidget(Canvas c, Session s, int sw) {
-		int w = 176, x = sw - w - 6, y = 6, pad = 5;
+		int w = 188, x = sw - w - 8, y = 8, pad = 7;
 		List<Line> lines = new ArrayList<>();
 		String prize = s.prize.isEmpty() ? "" : G.cut(c, s.prize, w - 2 * pad - 52);
-		lines.add(new Line(s.prize.isEmpty() ? "GIVEAWAY" : "GIVEAWAY: " + prize, 0xFFFFD700));
-		lines.add(new Line("Game: " + s.gameName(), 0xFFFFFFFF));
+		lines.add(new Line(s.prize.isEmpty() ? "✦ TWITCH GIVEAWAY" : "✦ " + prize, 0xFFCC9BFF));
+		lines.add(new Line("GAME  " + s.gameName(), 0xFFE8D9FF));
 		switch (s.phase) {
 			case JOINING -> {
 				long left = s.msLeft();
-				lines.add(new Line("Starts in " + G.clock(left), left < 10_000 ? 0xFFFF5555 : 0xFF55FF55));
-				lines.add(new Line("Type !join in Twitch chat", 0xFFFFFFFF));
-				lines.add(new Line("Joined: " + s.joined(), 0xFF55FFFF));
+				lines.add(new Line("ENTRIES CLOSE  " + G.clock(left), left < 10_000 ? 0xFFFF7777 : 0xFF72E6B2));
+				lines.add(new Line("Type !join in Twitch chat", 0xFFBEB4CE));
+				lines.add(new Line("VIEWERS JOINED  " + s.joined(), 0xFF72DFFF));
 			}
 			case PLAYING -> {
 				lines.add(new Line("Players: " + s.game.status(), 0xFF55FFFF));
-				lines.add(new Line("Game in progress...", 0xFFAAAAAA));
+				lines.add(new Line("● ENTRIES CLOSED", 0xFFFFB76B));
 			}
 			default -> {
 				lines.add(new Line("WINNER: " + G.cut(c, String.valueOf(s.winnerName), w - 2 * pad - 60), 0xFF55FF55));
 			}
 		}
-		int h = pad * 2 + lines.size() * 11 - 1;
-		c.fill(x, y, x + w, y + h, 0xCC101018);
-		c.outline(x, y, w, h, 0xFFFFD700);
+		int h = pad * 2 + lines.size() * 12 + 2;
+		c.fill(x, y, x + w, y + h, 0xE9100D1B);
+		c.fill(x, y, x + w, y + 2, 0xFFB46BFF);
+		c.outline(x, y, w, h, 0xFF7653A5);
 		int ty = y + pad;
 		for (Line l : lines) {
 			c.text(G.cut(c, l.text(), w - 2 * pad), x + pad, ty, l.color());
-			ty += 11;
+			ty += 12;
 		}
 		return y + h;
 	}
@@ -87,7 +88,7 @@ public final class GiveawayHud {
 		if (left <= 0) return;
 		double a = Math.min(1.0, left / 400.0);
 		String text = "+ " + s.popupName + " joined";
-		int w = 176, x = sw - w - 6, y = widgetBottom + 4;
+		int w = 188, x = sw - w - 8, y = widgetBottom + 5;
 		c.fill(x, y, x + w, y + 16, G.alpha(0xFF1E3A1E, 0.85 * a));
 		c.outline(x, y, w, 16, G.alpha(0xFF55FF55, a));
 		c.text(G.cut(c, text, w - 10), x + 5, y + 4, G.alpha(0xFFFFFFFF, Math.max(0.2, a)));
@@ -95,29 +96,43 @@ public final class GiveawayHud {
 
 	// ---- game arena in the middle of the screen ----
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
-		int aw = (int) Math.min(sw * 0.62, 520), ah = (int) Math.min(sh * 0.66, 330);
+		int aw = (int) Math.min(sw * 0.66, 580), ah = (int) Math.min(sh * 0.68, 350);
 		int ax = (sw - aw) / 2, ay = (sh - ah) / 2;
-		c.fill(ax, ay, ax + aw, ay + ah, 0xD90B0B12);
-		c.outline(ax, ay, aw, ah, 0xFFFFD700);
+		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, 0x553F2670);
+		c.fill(ax, ay, ax + aw, ay + ah, 0xE90C0A16);
+		c.fill(ax, ay, ax + aw, ay + 3, 0xFFB46BFF);
+		c.outline(ax, ay, aw, ah, 0xFF7653A5);
 		String title = s.gameName() + "  -  " + s.game.status();
-		c.text(G.cut(c, title, aw - 12), ax + 6, ay + 5, 0xFFFFD700);
-		s.game.render(c, ax + 4, ay + 18, aw - 8, ah - 22);
+		c.text(G.cut(c, title, aw - 16), ax + 8, ay + 7, 0xFFE7D5FF);
+		s.game.render(c, ax + 6, ay + 20, aw - 12, ah - 26);
 
+			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerUntil + Session.WINNER_SHOW_MS);
+			if (elapsed < 9000) {
+				for (int i = 0; i < 34; i++) {
+					double seed = i * 2.3999632297;
+					int px = (int) ((sw * 0.5 + Math.sin(seed) * sw * 0.46 + Math.cos(elapsed / 420.0 + seed) * 20 + sw) % sw);
+					int py = (int) ((elapsed / 18.0 + i * 23) % (sh + 30)) - 15;
+					int color = switch (i % 4) { case 0 -> 0xFFFFD76A; case 1 -> 0xFFB98CFF; case 2 -> 0xFF75E6B3; default -> 0xFF72CFFF; };
+					c.fill(px, py, px + 3, py + 6, color);
+				}
+			}
 		if (s.phase == Session.Phase.WINNER) {
 			String name = String.valueOf(s.winnerName);
 			float scale = 2.5f;
 			int nameW = (int) (c.textWidth(name) * scale);
 			int bw = Math.min(aw - 12, Math.max(nameW + 40, 220)), bh = s.prize.isEmpty() ? 74 : 92;
 			int bx = ax + (aw - bw) / 2, by = ay + (ah - bh) / 2;
-			c.fill(bx, by, bx + bw, by + bh, 0xEE000000);
-			c.outline(bx, by, bw, bh, 0xFFFFD700);
+			c.fill(bx - 3, by - 3, bx + bw + 3, by + bh + 3, 0x66FFC857);
+			c.fill(bx, by, bx + bw, by + bh, 0xF20D0A18);
+			c.fill(bx, by, bx + bw, by + 3, 0xFFFFD76A);
+			c.outline(bx, by, bw, bh, 0xFFFFD76A);
 			String head = "WINNER";
-			c.textScaled(head, bx + (bw - (int) (c.textWidth(head) * 1.5f)) / 2, by + 8, 0xFFFFD700, 1.5f);
+			c.textScaled(head, bx + (bw - (int) (c.textWidth(head) * 1.5f)) / 2, by + 8, 0xFFFFD76A, 1.5f);
 			if (nameW > bw - 12) scale = Math.max(1f, (bw - 12f) / c.textWidth(name));
 			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 28, G.colorFor(name), scale);
 			if (!s.prize.isEmpty()) {
 				String p = "Prize: " + G.cut(c, s.prize, bw - 30);
-				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 16, 0xFF55FF55);
+				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 16, 0xFF79E6B4);
 			}
 		}
 	}
