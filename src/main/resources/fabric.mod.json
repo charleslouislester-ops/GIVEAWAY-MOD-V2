@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "twitchgiveaway",
+	"version": "${version}",
+	"name": "Twitch Giveaway",
+	"description": "Run viewer giveaways from your Twitch chat. Press L for the dashboard, pick one of 15 games, viewers type !join in chat.",
+	"authors": ["You"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.twitchgiveaway.GiveawayMod"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

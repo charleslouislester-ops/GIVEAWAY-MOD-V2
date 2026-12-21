@@ -1,0 +1,142 @@
+package com.twitchgiveaway;
+
+import com.twitchgiveaway.core.Config;
+import com.twitchgiveaway.core.G;
+import com.twitchgiveaway.core.Session;
+import com.twitchgiveaway.core.TwitchChat;
+import com.twitchgiveaway.games.Games;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** The L-key dashboard: connect Twitch, pick a game, set prize + join time, start. */
+public class DashboardScreen extends Screen {
+	private static final int PANEL_W = 340, COLS = 3, BTN_W = 110, BTN_H = 20, ROW = 22;
+
+	private EditBox channelBox, prizeBox, minutesBox;
+	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
+	private int left, top;
+
+	public DashboardScreen() {
+		super(Component.literal("Giveaway Dashboard"));
+	}
+
+	@Override
+	protected void init() {
+		left = (this.width - PANEL_W) / 2;
+		top = Math.max(4, (this.height - 300) / 2);
+
+		channelBox = new EditBox(this.font, left, top + 24, 150, 18, Component.literal("Twitch channel"));
+		channelBox.setMaxLength(40);
+		channelBox.setValue(Config.channel);
+		this.addRenderableWidget(channelBox);
+
+		connectBtn = Button.builder(Component.literal("Connect"), b -> {
+			saveFields();
+			TwitchChat.connect(channelBox.getValue());
+		}).bounds(left + 154, top + 23, 90, 20).build();
+		this.addRenderableWidget(connectBtn);
+
+		disconnectBtn = Button.builder(Component.literal("Disconnect"), b -> TwitchChat.disconnect())
+			.bounds(left + 248, top + 23, 92, 20).build();
+		this.addRenderableWidget(disconnectBtn);
+
+		prizeBox = new EditBox(this.font, left, top + 70, 220, 18, Component.literal("Prize"));
+		prizeBox.setMaxLength(60);
+		prizeBox.setValue(Config.prize);
+		this.addRenderableWidget(prizeBox);
+
+		minutesBox = new EditBox(this.font, left + 230, top + 70, 60, 18, Component.literal("Minutes"));
+		minutesBox.setMaxLength(6);
+		minutesBox.setValue(Config.minutes);
+		this.addRenderableWidget(minutesBox);
+
+		int gridTop = top + 108;
+		for (int i = 0; i < Games.ALL.size(); i++) {
+			final int idx = i;
+			int gx = left + (i % COLS) * (BTN_W + 5), gy = gridTop + (i / COLS) * ROW;
+			this.addRenderableWidget(Button.builder(Component.literal((i + 1) + ". " + Games.nameOf(i)), b -> {
+				Config.game = idx;
+				Config.save();
+			}).bounds(gx, gy, BTN_W, BTN_H).build());
+		}
+
+		int by = top + 252;
+		startBtn = Button.builder(Component.literal("Start giveaway"), b -> {
+			saveFields();
+			if (Session.I.start(Config.game, Config.prize, Config.minutesValue())) {
+				if (!TwitchChat.isRunning()) Session.I.notice = "Not connected to Twitch - only test viewers can join";
+			}
+		}).bounds(left, by, BTN_W, BTN_H).build();
+		this.addRenderableWidget(startBtn);
+
+		nowBtn = Button.builder(Component.literal("Start game now"), b -> Session.I.startGameNow())
+			.bounds(left + BTN_W + 5, by, BTN_W, BTN_H).build();
+		this.addRenderableWidget(nowBtn);
+
+		cancelBtn = Button.builder(Component.literal("Cancel"), b -> Session.I.cancel())
+			.bounds(left + 2 * (BTN_W + 5), by, BTN_W, BTN_H).build();
+		this.addRenderableWidget(cancelBtn);
+
+		testBtn = Button.builder(Component.literal("+5 test viewers"), b -> Session.I.addTestViewers(5))
+			.bounds(left, by + 24, BTN_W, BTN_H).build();
+		this.addRenderableWidget(testBtn);
+
+		this.addRenderableWidget(Button.builder(Component.literal("Close"), b -> this.onClose())
+			.bounds(left + 2 * (BTN_W + 5), by + 24, BTN_W, BTN_H).build());
+	}
+
+	private void saveFields() {
+		Config.channel = channelBox.getValue().trim();
+		Config.prize = prizeBox.getValue().trim();
+		Config.minutes = minutesBox.getValue().trim();
+		Config.save();
+	}
+
+	@Override
+	public void onClose() {
+		saveFields();
+		super.onClose();
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		Session s = Session.I;
+		boolean running = TwitchChat.isRunning();
+		boolean idle = s.phase == Session.Phase.IDLE;
+		boolean joining = s.phase == Session.Phase.JOINING;
+		connectBtn.active = !running;
+		disconnectBtn.active = running;
+		startBtn.active = idle;
+		nowBtn.active = joining;
+		cancelBtn.active = !idle;
+		testBtn.active = joining;
+
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
+
+		graphics.text(this.font, "TWITCH GIVEAWAY DASHBOARD", left, top, 0xFFFFD700, true);
+		graphics.text(this.font, "Your Twitch channel (read-only, no login needed)", left, top + 13, 0xFFAAAAAA, true);
+		int statusColor = TwitchChat.status().startsWith("Connected") ? 0xFF55FF55 : 0xFFFFAA55;
+		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), TwitchChat.status(), PANEL_W), left, top + 46, statusColor, true);
+		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
+		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
+		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
+
+		int gridTop = top + 108;
+		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
+		graphics.outline(gx - 1, gy - 1, BTN_W + 2, BTN_H + 2, 0xFFFFD700);
+
+		String desc = Games.create(Config.game).desc;
+		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), desc, PANEL_W), left, top + 222, 0xFFFFFFFF, true);
+
+		String info = switch (s.phase) {
+			case IDLE -> s.notice.isEmpty() ? "Ready." : s.notice;
+			case JOINING -> "Waiting list open: " + s.joined() + " joined, starts in " + G.clock(s.msLeft()) + (s.notice.isEmpty() ? "" : "  |  " + s.notice);
+			case PLAYING -> "Game running...";
+			case WINNER -> "Winner: " + s.winnerName;
+		};
+		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), info, PANEL_W), left, top + 236, 0xFF55FFFF, true);
+	}
+}
