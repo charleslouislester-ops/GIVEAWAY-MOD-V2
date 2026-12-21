@@ -24,6 +24,7 @@ public final class Session {
 	public String prize = "";
 	public String notice = "";
 	public long joinEndMs;
+	public long winnerStartMs;
 	public Game game;
 	public String winnerName, winnerLogin;
 	public String popupName;
@@ -50,7 +51,7 @@ public final class Session {
 		gameIndex = gameIdx;
 		prize = prizeText == null ? "" : prizeText.trim();
 		joinEndMs = System.currentTimeMillis() + (long) (Math.max(0.05, Math.min(120, minutes)) * 60_000);
-		popupName = null; winnerName = null; winnerLogin = null; game = null;
+		popupName = null; winnerName = null; winnerLogin = null; winnerStartMs = 0; game = null;
 		phase = Phase.JOINING;
 		notice = "";
 		return true;
@@ -85,6 +86,7 @@ public final class Session {
 				game.update(dt);
 				if (game.isDone()) {
 					winnerName = game.winner();
+					winnerStartMs = now;
 					winnerLogin = loginOfName.getOrDefault(winnerName, "");
 					winnerUntil = now + WINNER_SHOW_MS;
 					phase = Phase.WINNER;
@@ -99,7 +101,7 @@ public final class Session {
 
 	/** Handles one Twitch chat line. Only "!join" (optionally followed by a name) does anything. */
 	public void handleChat(String login, String display, String text) {
-		if (phase != Phase.JOINING || text == null) return;
+		if (phase != Phase.JOINING || System.currentTimeMillis() >= joinEndMs || text == null) return;
 		String[] parts = text.trim().split("\\s+");
 		if (parts.length == 0 || !parts[0].equalsIgnoreCase("!join")) return;
 		if (byLogin.containsKey(login)) return;
