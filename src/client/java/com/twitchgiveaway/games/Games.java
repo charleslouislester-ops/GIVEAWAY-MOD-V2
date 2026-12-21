@@ -124,7 +124,11 @@ public final class Games {
 
 		@Override protected void draw(Canvas c, int rx, int ry, int rw, int rh) {
 			for (double[] f : flashes) {
-				line(c, rx + (int) (f[0] * rw), ry + (int) (f[1] * rh), rx + (int) (f[2] * rw), ry + (int) (f[3] * rh), 0xFFFF5555);
+				int x1 = rx + (int) (f[0] * rw), y1 = ry + (int) (f[1] * rh);
+				int x2 = rx + (int) (f[2] * rw), y2 = ry + (int) (f[3] * rh);
+				line(c, x1, y1, x2, y2, 0x44FF315F);
+				line(c, x1, y1, x2, y2, 0xAAFF315F);
+				circle(c, x1, y1, 5, 0xFFFFB0C0); circle(c, x2, y2, 5, 0xFFFFB0C0);
 			}
 			int size = aliveCount > 150 ? 3 : aliveCount > 40 ? 5 : 7;
 			for (int i = 0; i < n; i++) {
@@ -440,8 +444,10 @@ public final class Games {
 				int px = rx + (int) (r[1] * rw);
 				c.fill(px - 4, ry + (int) (0.96 * rh), px + 4, ry + (int) (0.97 * rh) + 1, 0xFFFF3333);
 				int py = ry + (int) (G.clamp(age, 0, 1) * 0.95 * rh);
-				c.fill(px - 3, py - 3, px + 3, py + 3, 0xFFFF8800);
-				c.fill(px - 1, py - 14, px + 1, py - 3, 0x88FFCC00);
+				circle(c, px, py, 7, 0x44FF5500);
+				c.fill(px - 4, py - 4, px + 4, py + 4, 0xFFFF8800);
+				c.fill(px - 2, py - 2, px + 2, py + 2, 0xFFFFE7A0);
+				line(c, px, py - 22, px, py - 5, 0x99FFCC00);
 			}
 			int size = aliveCount > 150 ? 3 : aliveCount > 40 ? 5 : 7;
 			for (int i = 0; i < n; i++) {
