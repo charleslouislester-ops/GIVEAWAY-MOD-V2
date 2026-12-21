@@ -121,6 +121,22 @@ public class DashboardScreen extends Screen {
 	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
 	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
 
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		return super.mouseClicked(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()), doubleClick);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		return super.mouseDragged(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()),
+			dragX / Config.dashboardScale, dragY / Config.dashboardScale);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
+	}
+
 	private void saveFields() {
 		Config.channel = channelBox.getValue().trim();
 		Config.prize = prizeBox.getValue().trim();
