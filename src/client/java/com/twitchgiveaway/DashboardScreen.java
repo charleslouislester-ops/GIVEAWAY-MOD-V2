@@ -108,7 +108,7 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Move HUD: " + (Config.hudMoveMode ? "ON" : "OFF")), b -> {
-			Config.hudMoveMode = !Config.hudMoveMode; Config.save(); this.init(this.width, this.height);
+			Config.hudMoveMode = true; Config.save(); this.minecraft.setScreen(new HudPositionScreen());
 		}).bounds(left, by + 96, BTN_W + 5, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left + BTN_W + 10, by + 96, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Drag panel: " + (panelMoveMode ? "ON" : "OFF")), b -> {
@@ -210,7 +210,6 @@ public class DashboardScreen extends Screen {
 		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
-		graphics.text(this.font, "Overlay " + Math.round(Config.hudScale * 100) + "%  |  Game " + Math.round(Config.arenaScale * 100) + "%  |  Panel " + Math.round(Config.dashboardScale * 100) + "%", left + 230, top + 288, 0xFFCC9BFF, true);
 
 		int gridTop = top + 108;
 		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
@@ -226,7 +225,6 @@ public class DashboardScreen extends Screen {
 			case WINNER -> "Winner: " + s.winnerName;
 		};
 		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), info, PANEL_W), left, top + 236, 0xFF55FFFF, true);
-		graphics.text(this.font, panelMoveMode ? "DRAG MODE: drag the title bar" : "Enable Drag panel to reposition", left, top + 308, 0xFFAAA0B8, true);
 		pose.popMatrix();
 	}
 }
