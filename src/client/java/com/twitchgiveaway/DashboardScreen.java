@@ -125,7 +125,7 @@ public class DashboardScreen extends Screen {
 			dragStartLeft = left; dragStartTop = top;
 			return true;
 		}
-		return super.mouseClicked(new MouseButtonEvent(ux, uy, event.button()), doubleClick);
+		return super.mouseClicked(new MouseButtonEvent(ux, uy, event.buttonInfo()), doubleClick);
 	}
 
 	@Override
@@ -146,13 +146,13 @@ public class DashboardScreen extends Screen {
 			Config.save();
 			return true;
 		}
-		return super.mouseDragged(new MouseButtonEvent(unscaleX(mouseX), unscaleY(mouseY), event.button()), dragX / Config.dashboardScale, dragY / Config.dashboardScale);
+		return super.mouseDragged(new MouseButtonEvent(unscaleX(mouseX), unscaleY(mouseY), event.buttonInfo()), dragX / Config.dashboardScale, dragY / Config.dashboardScale);
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		if (event.button() == 0 && draggingPanel) { draggingPanel = false; return true; }
-		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.button()));
+		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
 	}
 
 	private void saveFields() {
