@@ -87,14 +87,14 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Close"), b -> this.onClose())
 			.bounds(left + 2 * (BTN_W + 5), by + 24, BTN_W, BTN_H).build());
 
-		smallerBtn = Button.builder(Component.literal("− Smaller"), b -> {
-			Config.hudScale = Math.max(0.6, Math.round((Config.hudScale - 0.1) * 10.0) / 10.0);
+		smallerBtn = Button.builder(Component.literal("− 5% smaller"), b -> {
+			Config.hudScale = Math.max(0.35, Math.round((Config.hudScale - 0.05) * 20.0) / 20.0);
 			Config.save();
 		}).bounds(left, by + 48, BTN_W, BTN_H).build();
 		this.addRenderableWidget(smallerBtn);
 
-		biggerBtn = Button.builder(Component.literal("+ Bigger"), b -> {
-			Config.hudScale = Math.min(1.6, Math.round((Config.hudScale + 0.1) * 10.0) / 10.0);
+		biggerBtn = Button.builder(Component.literal("+ 5% bigger"), b -> {
+			Config.hudScale = Math.min(2.0, Math.round((Config.hudScale + 0.05) * 20.0) / 20.0);
 			Config.save();
 		}).bounds(left + BTN_W + 5, by + 48, BTN_W, BTN_H).build();
 		this.addRenderableWidget(biggerBtn);
@@ -139,7 +139,7 @@ public class DashboardScreen extends Screen {
 		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
-		graphics.text(this.font, "In-game overlay size: " + Math.round(Config.hudScale * 100) + "%", left + 230, top + 288, 0xFFCC9BFF, true);
+		graphics.text(this.font, "Overlay size: " + Math.round(Config.hudScale * 100) + "%  (35–200%)", left + 230, top + 288, 0xFFCC9BFF, true);
 
 		int gridTop = top + 108;
 		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
