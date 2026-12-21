@@ -28,7 +28,7 @@ public final class Config {
 			minutes = p.getProperty("minutes", minutes);
 			prize = p.getProperty("prize", prize);
 			try { game = Integer.parseInt(p.getProperty("game", "0")); } catch (NumberFormatException ignored) {}
-		try { hudScale = Math.max(0.6, Math.min(1.6, Double.parseDouble(p.getProperty("hudScale", "1.0")))); } catch (NumberFormatException ignored) {}
+		try { hudScale = Math.max(0.35, Math.min(2.0, Double.parseDouble(p.getProperty("hudScale", "1.0")))); } catch (NumberFormatException ignored) {}
 		} catch (IOException ignored) {}
 	}
 
