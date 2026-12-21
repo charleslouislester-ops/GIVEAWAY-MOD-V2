@@ -1,6 +1,7 @@
 package com.twitchgiveaway;
 
 import com.twitchgiveaway.core.Canvas;
+import com.twitchgiveaway.core.Config;
 import com.twitchgiveaway.core.G;
 import com.twitchgiveaway.core.Session;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -42,9 +43,16 @@ public final class GiveawayHud {
 		Canvas c = new McCanvas(g, mc.font);
 		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
 
+		var pose = g.pose();
+		pose.pushMatrix();
+		float scale = (float) Config.hudScale;
+		pose.translate(sw / 2f, sh / 2f);
+		pose.scale(scale, scale);
+		pose.translate(-sw / 2f, -sh / 2f);
 		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) drawArena(c, s, sw, sh);
 		int bottom = drawWidget(c, s, sw);
 		if (s.phase == Session.Phase.JOINING) drawJoinPopup(c, s, sw, bottom);
+		pose.popMatrix();
 	}
 
 	// ---- top-right widget ----
