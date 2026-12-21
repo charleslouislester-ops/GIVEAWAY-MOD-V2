@@ -13,12 +13,15 @@ import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lwjgl.glfw.GLFW;
 
 /** Top-right giveaway widget, join pop-ups, and the on-screen game arena. */
 public final class GiveawayHud {
 	private record Line(String text, int color) {}
 
 	private static long lastNanos = System.nanoTime();
+	private static boolean draggingHud;
+	private static double hudGrabX, hudGrabY;
 
 	private GiveawayHud() {}
 
@@ -37,11 +40,12 @@ public final class GiveawayHud {
 
 		Session s = Session.I;
 		s.tick(dt);
-		if (s.phase == Session.Phase.IDLE) return;
+		if (s.phase == Session.Phase.IDLE && !Config.hudMoveMode) return;
 
 		Minecraft mc = Minecraft.getInstance();
 		Canvas c = new McCanvas(g, mc.font);
 		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+		updateHudDrag(mc, sw, sh);
 
 		var pose = g.pose();
 		pose.pushMatrix();
@@ -51,14 +55,36 @@ public final class GiveawayHud {
 		pose.translate(-sw / 2f, -sh / 2f);
 		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) drawArena(c, s, sw, sh);
 		int bottom = drawWidget(c, s, sw, sh);
+		if (Config.hudMoveMode) { int hx = Config.hudX < 0 ? sw - 196 : Config.hudX; int hy = Config.hudY; c.outline(hx - 2, hy - 2, 192, 62, 0xFF55FF99); c.text("DRAG HUD", hx + 5, Math.max(0, hy - 13), 0xFF55FF99); }
 		if (s.phase == Session.Phase.JOINING) drawJoinPopup(c, s, sw, bottom);
 		pose.popMatrix();
+	}
+
+
+	private static void updateHudDrag(Minecraft mc, int sw, int sh) {
+		if (!Config.hudMoveMode) { draggingHud = false; return; }
+		long handle = mc.getWindow().getWindow();
+		double[] cx = new double[1], cy = new double[1];
+		GLFW.glfwGetCursorPos(handle, cx, cy);
+		double mx = cx[0] * sw / Math.max(1.0, mc.getWindow().getScreenWidth());
+		double my = cy[0] * sh / Math.max(1.0, mc.getWindow().getScreenHeight());
+		boolean down = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		int x = Config.hudX < 0 ? sw - 196 : Config.hudX;
+		int y = Config.hudY;
+		if (down && !draggingHud && mx >= x && mx <= x + 188 && my >= y && my <= y + 70) {
+			draggingHud = true; hudGrabX = mx - x; hudGrabY = my - y;
+		}
+		if (down && draggingHud) {
+			Config.hudX = Math.max(0, Math.min(sw - 188, (int) (mx - hudGrabX)));
+			Config.hudY = Math.max(0, Math.min(sh - 70, (int) (my - hudGrabY)));
+		} else if (!down && draggingHud) { draggingHud = false; Config.save(); }
 	}
 
 	// ---- top-right widget ----
 	private static int drawWidget(Canvas c, Session s, int sw, int sh) {
 		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX)), y = Math.max(0, Math.min( sh - 90, Config.hudY)), pad = 7;
 		List<Line> lines = new ArrayList<>();
+		if (s.phase == Session.Phase.IDLE) lines.add(new Line("✦ HUD POSITION EDIT", 0xFF72E6B2));
 		String prize = s.prize.isEmpty() ? "" : G.cut(c, s.prize, w - 2 * pad - 52);
 		lines.add(new Line(s.prize.isEmpty() ? "✦ TWITCH GIVEAWAY" : "✦ " + prize, 0xFFCC9BFF));
 		lines.add(new Line("GAME  " + s.gameName(), 0xFFE8D9FF));
@@ -73,9 +99,8 @@ public final class GiveawayHud {
 				lines.add(new Line("Players: " + s.game.status(), 0xFF55FFFF));
 				lines.add(new Line("● ENTRIES CLOSED", 0xFFFFB76B));
 			}
-			default -> {
-				lines.add(new Line("WINNER: " + G.cut(c, String.valueOf(s.winnerName), w - 2 * pad - 60), 0xFF55FF55));
-			}
+			case WINNER -> lines.add(new Line("WINNER: " + G.cut(c, String.valueOf(s.winnerName), w - 2 * pad - 60), 0xFF55FF55));
+			default -> {}
 		}
 		int h = pad * 2 + lines.size() * 12 + 2;
 		c.fill(x, y, x + w, y + h, 0xE9100D1B);
