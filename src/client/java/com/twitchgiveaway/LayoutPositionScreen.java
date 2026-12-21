@@ -90,7 +90,7 @@ public final class LayoutPositionScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
             double mx = event.x(), my = event.y();
-            if (target == Target.HUD) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
+            if (target == Target.HUD || target == Target.ARENA) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
             if (target == Target.PANEL) {
                 double s = Config.dashboardScale;
                 mx = panelLeft() + (mx-panelLeft())/s;
@@ -98,7 +98,7 @@ public final class LayoutPositionScreen extends Screen {
             }
             int x, y, w, h;
             if (target == Target.PANEL) { x=panelLeft()-10; y=panelTop()-8; w=360; h=414; }
-            else if (target == Target.ARENA) { mx=hudLogicalX(mx); my=hudLogicalY(my); x=arenaLeft(); y=arenaTop(); w=arenaWidth(); h=arenaHeight(); }
+            else if (target == Target.ARENA) { x=arenaLeft(); y=arenaTop(); w=arenaWidth(); h=arenaHeight(); }
             else { x=hudLeft(); y=Config.hudY; w=196; h=74; }
             if (mx >= x-10 && mx <= x+w+10 && my >= y-10 && my <= y+h+10) {
                 dragging=true; grabX=mx-x; grabY=my-y; return true;
