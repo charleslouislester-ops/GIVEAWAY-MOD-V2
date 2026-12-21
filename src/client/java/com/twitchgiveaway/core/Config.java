@@ -13,6 +13,7 @@ public final class Config {
 	public static String minutes = "5";
 	public static String prize = "";
 	public static int game = 0;
+	public static double hudScale = 1.0;
 	private static Path file;
 
 	private Config() {}
@@ -27,6 +28,7 @@ public final class Config {
 			minutes = p.getProperty("minutes", minutes);
 			prize = p.getProperty("prize", prize);
 			try { game = Integer.parseInt(p.getProperty("game", "0")); } catch (NumberFormatException ignored) {}
+		try { hudScale = Math.max(0.6, Math.min(1.6, Double.parseDouble(p.getProperty("hudScale", "1.0")))); } catch (NumberFormatException ignored) {}
 		} catch (IOException ignored) {}
 	}
 
@@ -37,6 +39,7 @@ public final class Config {
 		p.setProperty("minutes", minutes);
 		p.setProperty("prize", prize);
 		p.setProperty("game", Integer.toString(game));
+		p.setProperty("hudScale", Double.toString(hudScale));
 		try (OutputStream out = Files.newOutputStream(file)) {
 			p.store(out, "Twitch Giveaway settings");
 		} catch (IOException ignored) {}
