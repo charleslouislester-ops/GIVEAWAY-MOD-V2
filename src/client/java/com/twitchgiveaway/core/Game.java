@@ -83,19 +83,30 @@ public abstract class Game {
 
 	public final void render(Canvas c, int rx, int ry, int rw, int rh) {
 		if (n == 0) return;
-		int feedH = 3 * 10 + 4;
+		int feedH = 3 * 11 + 7;
 		int ah = rh - feedH;
+		c.fill(rx, ry, rx + rw, ry + rh, 0xAA100D1A);
+		c.outline(rx, ry, rw, rh, 0xFF49345F);
+		for (int gx = 1; gx < 8; gx++) {
+			int px = rx + rw * gx / 8;
+			c.fill(px, ry + 2, px + 1, ry + ah, 0x183F91B5);
+		}
+		for (int gy = 1; gy < 5; gy++) {
+			int py = ry + ah * gy / 5;
+			c.fill(rx + 2, py, rx + rw - 2, py + 1, 0x183F91B5);
+		}
 		if (square()) {
-			int side = Math.min(rw, ah);
+			int side = Math.min(rw - 8, ah - 4);
 			draw(c, rx + (rw - side) / 2, ry + (ah - side) / 2, side, side);
 		} else {
-			draw(c, rx, ry, rw, ah);
+			draw(c, rx + 4, ry + 3, rw - 8, ah - 5);
 		}
 		int fy = ry + ah + 3;
+		c.fill(rx + 4, fy - 1, rx + rw - 4, fy, 0xFF59436F);
 		int i = 0, total = feed.size();
 		for (String s : feed) {
-			int shade = (i == total - 1) ? 0xFFFFFFFF : 0xFFAAAAAA;
-			c.text(G.cut(c, s, rw - 8), rx + 4, fy + i * 10, shade);
+			int shade = (i == total - 1) ? 0xFFE8D8FF : 0xFFAAA0B8;
+			c.text(G.cut(c, s, rw - 12), rx + 6, fy + i * 11, shade);
 			i++;
 		}
 	}
