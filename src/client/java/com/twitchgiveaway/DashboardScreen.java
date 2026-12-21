@@ -114,9 +114,13 @@ public class DashboardScreen extends Screen {
 		cancelBtn.active = !idle;
 		testBtn.active = joining;
 
+		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 286, 0xE9100D1B);
+		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
+		graphics.outline(left - 10, top - 8, PANEL_W + 20, 294, 0xFF7653A5);
+
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-		graphics.text(this.font, "TWITCH GIVEAWAY DASHBOARD", left, top, 0xFFFFD700, true);
+		graphics.text(this.font, "✦ TWITCH GIVEAWAY DASHBOARD", left, top, 0xFFCC9BFF, true);
 		graphics.text(this.font, "Your Twitch channel (read-only, no login needed)", left, top + 13, 0xFFAAAAAA, true);
 		int statusColor = TwitchChat.status().startsWith("Connected") ? 0xFF55FF55 : 0xFFFFAA55;
 		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), TwitchChat.status(), PANEL_W), left, top + 46, statusColor, true);
@@ -126,7 +130,7 @@ public class DashboardScreen extends Screen {
 
 		int gridTop = top + 108;
 		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
-		graphics.outline(gx - 1, gy - 1, BTN_W + 2, BTN_H + 2, 0xFFFFD700);
+		graphics.outline(gx - 1, gy - 1, BTN_W + 2, BTN_H + 2, 0xFFCC9BFF);
 
 		String desc = Games.create(Config.game).desc;
 		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), desc, PANEL_W), left, top + 222, 0xFFFFFFFF, true);
