@@ -14,6 +14,10 @@ public final class Config {
 	public static String prize = "";
 	public static int game = 0;
 	public static double hudScale = 1.0;
+	public static double arenaScale = 1.0;
+	public static double dashboardScale = 1.0;
+	public static int hudX = -1, hudY = 8;
+	public static int dashboardX = 0, dashboardY = 0;
 	private static Path file;
 
 	private Config() {}
@@ -29,6 +33,9 @@ public final class Config {
 			prize = p.getProperty("prize", prize);
 			try { game = Integer.parseInt(p.getProperty("game", "0")); } catch (NumberFormatException ignored) {}
 		try { hudScale = Math.max(0.35, Math.min(2.0, Double.parseDouble(p.getProperty("hudScale", "1.0")))); } catch (NumberFormatException ignored) {}
+		try { arenaScale = Math.max(0.5, Math.min(1.5, Double.parseDouble(p.getProperty("arenaScale", "1.0")))); } catch (NumberFormatException ignored) {}
+		try { dashboardScale = Math.max(0.7, Math.min(1.3, Double.parseDouble(p.getProperty("dashboardScale", "1.0")))); } catch (NumberFormatException ignored) {}
+		try { hudX = Integer.parseInt(p.getProperty("hudX", "-1")); hudY = Integer.parseInt(p.getProperty("hudY", "8")); dashboardX = Integer.parseInt(p.getProperty("dashboardX", "0")); dashboardY = Integer.parseInt(p.getProperty("dashboardY", "0")); } catch (NumberFormatException ignored) {}
 		} catch (IOException ignored) {}
 	}
 
@@ -40,6 +47,10 @@ public final class Config {
 		p.setProperty("prize", prize);
 		p.setProperty("game", Integer.toString(game));
 		p.setProperty("hudScale", Double.toString(hudScale));
+		p.setProperty("arenaScale", Double.toString(arenaScale));
+		p.setProperty("dashboardScale", Double.toString(dashboardScale));
+		p.setProperty("hudX", Integer.toString(hudX)); p.setProperty("hudY", Integer.toString(hudY));
+		p.setProperty("dashboardX", Integer.toString(dashboardX)); p.setProperty("dashboardY", Integer.toString(dashboardY));
 		try (OutputStream out = Files.newOutputStream(file)) {
 			p.store(out, "Twitch Giveaway settings");
 		} catch (IOException ignored) {}
