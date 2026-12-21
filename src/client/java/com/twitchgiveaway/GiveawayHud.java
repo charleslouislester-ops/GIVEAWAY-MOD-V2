@@ -66,8 +66,11 @@ public final class GiveawayHud {
 		long handle = mc.getWindow().getWindow();
 		double[] cx = new double[1], cy = new double[1];
 		GLFW.glfwGetCursorPos(handle, cx, cy);
-		double mx = cx[0] * sw / Math.max(1.0, mc.getWindow().getScreenWidth());
-		double my = cy[0] * sh / Math.max(1.0, mc.getWindow().getScreenHeight());
+		double screenX = cx[0] * sw / Math.max(1.0, mc.getWindow().getScreenWidth());
+		double screenY = cy[0] * sh / Math.max(1.0, mc.getWindow().getScreenHeight());
+		double scale = Math.max(0.35, Config.hudScale);
+		double mx = sw / 2.0 + (screenX - sw / 2.0) / scale;
+		double my = sh / 2.0 + (screenY - sh / 2.0) / scale;
 		boolean down = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 		int x = Config.hudX < 0 ? sw - 196 : Config.hudX;
 		int y = Config.hudY;
