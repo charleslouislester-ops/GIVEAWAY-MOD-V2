@@ -16,7 +16,7 @@ public class DashboardScreen extends Screen {
 	private static final int PANEL_W = 340, COLS = 3, BTN_W = 110, BTN_H = 20, ROW = 22;
 
 	private EditBox channelBox, prizeBox, minutesBox;
-	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
+	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn, smallerBtn, biggerBtn;
 	private int left, top;
 
 	public DashboardScreen() {
@@ -26,7 +26,7 @@ public class DashboardScreen extends Screen {
 	@Override
 	protected void init() {
 		left = (this.width - PANEL_W) / 2;
-		top = Math.max(4, (this.height - 300) / 2);
+		top = Math.max(4, (this.height - 346) / 2);
 
 		channelBox = new EditBox(this.font, left, top + 24, 150, 18, Component.literal("Twitch channel"));
 		channelBox.setMaxLength(40);
@@ -86,6 +86,18 @@ public class DashboardScreen extends Screen {
 
 		this.addRenderableWidget(Button.builder(Component.literal("Close"), b -> this.onClose())
 			.bounds(left + 2 * (BTN_W + 5), by + 24, BTN_W, BTN_H).build());
+
+		smallerBtn = Button.builder(Component.literal("− Smaller"), b -> {
+			Config.hudScale = Math.max(0.6, Math.round((Config.hudScale - 0.1) * 10.0) / 10.0);
+			Config.save();
+		}).bounds(left, by + 48, BTN_W, BTN_H).build();
+		this.addRenderableWidget(smallerBtn);
+
+		biggerBtn = Button.builder(Component.literal("+ Bigger"), b -> {
+			Config.hudScale = Math.min(1.6, Math.round((Config.hudScale + 0.1) * 10.0) / 10.0);
+			Config.save();
+		}).bounds(left + BTN_W + 5, by + 48, BTN_W, BTN_H).build();
+		this.addRenderableWidget(biggerBtn);
 	}
 
 	private void saveFields() {
@@ -114,9 +126,9 @@ public class DashboardScreen extends Screen {
 		cancelBtn.active = !idle;
 		testBtn.active = joining;
 
-		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 286, 0xE9100D1B);
+		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 332, 0xE9100D1B);
 		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
-		graphics.outline(left - 10, top - 8, PANEL_W + 20, 294, 0xFF7653A5);
+		graphics.outline(left - 10, top - 8, PANEL_W + 20, 340, 0xFF7653A5);
 
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
@@ -127,6 +139,7 @@ public class DashboardScreen extends Screen {
 		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
+		graphics.text(this.font, "In-game overlay size: " + Math.round(Config.hudScale * 100) + "%", left + 230, top + 288, 0xFFCC9BFF, true);
 
 		int gridTop = top + 108;
 		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
