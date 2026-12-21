@@ -89,6 +89,6 @@ public final class HudPositionScreen extends Screen {
 	public void onClose() {
 		Config.hudMoveMode = false;
 		Config.save();
-		this.minecraft.setScreen(new DashboardScreen());
+		this.minecraft.gui.setScreen(new DashboardScreen());
 	}
 }
