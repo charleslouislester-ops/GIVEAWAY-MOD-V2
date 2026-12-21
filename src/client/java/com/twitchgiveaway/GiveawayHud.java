@@ -50,13 +50,13 @@ public final class GiveawayHud {
 		pose.scale(scale, scale);
 		pose.translate(-sw / 2f, -sh / 2f);
 		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) drawArena(c, s, sw, sh);
-		int bottom = drawWidget(c, s, sw);
+		int bottom = drawWidget(c, s, sw, sh);
 		if (s.phase == Session.Phase.JOINING) drawJoinPopup(c, s, sw, bottom);
 		pose.popMatrix();
 	}
 
 	// ---- top-right widget ----
-	private static int drawWidget(Canvas c, Session s, int sw) {
+	private static int drawWidget(Canvas c, Session s, int sw, int sh) {
 		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX)), y = Math.max(0, Math.min( sh - 90, Config.hudY)), pad = 7;
 		List<Line> lines = new ArrayList<>();
 		String prize = s.prize.isEmpty() ? "" : G.cut(c, s.prize, w - 2 * pad - 52);
