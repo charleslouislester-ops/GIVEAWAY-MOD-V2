@@ -20,8 +20,7 @@ public class DashboardScreen extends Screen {
 	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn, smallerBtn, biggerBtn;
 	private int left, top;
 	private boolean draggingPanel;
-	private boolean panelMoveMode;
-	private double dragMouseX, dragMouseY;
+		private double dragMouseX, dragMouseY;
 	private int dragStartLeft, dragStartTop;
 
 	public DashboardScreen() {
@@ -107,67 +106,17 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + 0.05); Config.save(); }).bounds(left, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move HUD: " + (Config.hudMoveMode ? "ON" : "OFF")), b -> {
-			Config.hudMoveMode = true; Config.save(); this.minecraft.gui.setScreen(new HudPositionScreen());
-		}).bounds(left, by + 96, BTN_W + 5, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left + BTN_W + 10, by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Drag panel: " + (panelMoveMode ? "ON" : "OFF")), b -> {
-			panelMoveMode = !panelMoveMode; this.init(this.width, this.height);
-		}).bounds(left, by + 120, BTN_W + 5, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move HUD"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.HUD)))
+			.bounds(left, by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move Panel"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.PANEL)))
+			.bounds(left + BTN_W + 5, by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move Arena"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA)))
+			.bounds(left + 2 * (BTN_W + 5), by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left, by + 120, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Reset Panel"), b -> { Config.dashboardX = 0; Config.dashboardY = 0; Config.save(); }).bounds(left + BTN_W + 5, by + 120, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Reset Arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 120, BTN_W, BTN_H).build());
 	}
 
-	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
-	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		double mouseX = event.x(), mouseY = event.y();
-		double ux = unscaleX(mouseX), uy = unscaleY(mouseY);
-		if (panelMoveMode && event.button() == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
-			draggingPanel = true;
-			dragMouseX = mouseX; dragMouseY = mouseY;
-			dragStartLeft = left; dragStartTop = top;
-			return true;
-		}
-		return super.mouseClicked(new MouseButtonEvent(ux, uy, event.buttonInfo()), doubleClick);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-		double mouseX = event.x(), mouseY = event.y();
-		if (draggingPanel && event.button() == 0) {
-			int nx = Math.max(4, Math.min(this.width - PANEL_W - 4, dragStartLeft + (int) ((mouseX - dragMouseX) / Config.dashboardScale)));
-			int ny = Math.max(4, Math.min(this.height - 414, dragStartTop + (int) ((mouseY - dragMouseY) / Config.dashboardScale)));
-			int dx = nx - left, dy = ny - top;
-			left = nx; top = ny;
-			for (var child : this.children()) {
-				if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
-					widget.setPosition(widget.getX() + dx, widget.getY() + dy);
-				}
-			}
-			Config.dashboardX = left - (this.width - PANEL_W) / 2;
-			Config.dashboardY = top - Math.max(4, (this.height - 414) / 2);
-			Config.save();
-			return true;
-		}
-		return super.mouseDragged(new MouseButtonEvent(unscaleX(mouseX), unscaleY(mouseY), event.buttonInfo()), dragX / Config.dashboardScale, dragY / Config.dashboardScale);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent event) {
-		if (event.button() == 0 && draggingPanel) { draggingPanel = false; return true; }
-		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
-	}
-
-	@Override
-	public void mouseMoved(double mouseX, double mouseY) {
-		super.mouseMoved(unscaleX(mouseX), unscaleY(mouseY));
-	}
-
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-		return super.mouseScrolled(unscaleX(mouseX), unscaleY(mouseY), horizontalAmount, verticalAmount);
-	}
 
 	private void saveFields() {
 		Config.channel = channelBox.getValue().trim();
