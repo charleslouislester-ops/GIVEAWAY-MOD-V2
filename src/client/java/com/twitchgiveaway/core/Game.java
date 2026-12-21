@@ -87,14 +87,19 @@ public abstract class Game {
 		int ah = rh - feedH;
 		c.fill(rx, ry, rx + rw, ry + rh, 0xAA100D1A);
 		c.outline(rx, ry, rw, rh, 0xFF49345F);
-		for (int gx = 1; gx < 8; gx++) {
-			int px = rx + rw * gx / 8;
-			c.fill(px, ry + 2, px + 1, ry + ah, 0x183F91B5);
+		// A subtle animated arena grid gives every minigame a consistent, polished stage.
+		for (int gx = 1; gx < 9; gx++) {
+			int px = rx + rw * gx / 9;
+			c.fill(px, ry + 2, px + 1, ry + ah, 0x283F91B5);
 		}
-		for (int gy = 1; gy < 5; gy++) {
-			int py = ry + ah * gy / 5;
-			c.fill(rx + 2, py, rx + rw - 2, py + 1, 0x183F91B5);
+		for (int gy = 1; gy < 6; gy++) {
+			int py = ry + ah * gy / 6;
+			c.fill(rx + 2, py, rx + rw - 2, py + 1, 0x283F91B5);
 		}
+		int sweepX = rx + 4 + (int) ((t * 34) % Math.max(1, rw - 8));
+		c.fill(sweepX, ry + 3, Math.min(rx + rw - 4, sweepX + 2), ry + ah - 2, 0x183D9CFF);
+		c.fill(rx + 2, ry + 2, rx + rw - 2, ry + 3, 0x887B55A5);
+		c.fill(rx + 2, ry + ah - 2, rx + rw - 2, ry + ah - 1, 0x553F91B5);
 		if (square()) {
 			int side = Math.min(rw - 8, ah - 4);
 			draw(c, rx + (rw - side) / 2, ry + (ah - side) / 2, side, side);
@@ -154,7 +159,11 @@ public abstract class Game {
 
 	protected final void dot(Canvas c, int cx, int cy, int s, int color) {
 		int h = s / 2;
+		// Soft colour halo, crisp team-colour core and a tiny highlight.
+		c.fill(cx - h - 2, cy - h - 2, cx - h + s + 2, cy - h + s + 2, G.alpha(color, 0.22));
+		c.fill(cx - h - 1, cy - h - 1, cx - h + s + 1, cy - h + s + 1, G.alpha(color, 0.48));
 		c.fill(cx - h, cy - h, cx - h + s, cy - h + s, color);
+		if (s >= 4) c.fill(cx - h + 1, cy - h + 1, cx - h + 2, cy - h + 2, 0x99FFFFFF);
 	}
 
 	protected final void label(Canvas c, String s, int cx, int cy, int color) {
