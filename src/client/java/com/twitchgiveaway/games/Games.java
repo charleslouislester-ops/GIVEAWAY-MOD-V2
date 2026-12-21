@@ -763,12 +763,23 @@ public final class Games {
 
 		@Override protected void draw(Canvas c, int rx, int ry, int rw, int rh) {
 			int cx = rx + rw / 2, cy = ry + rh / 2, R = (int) (rw * 0.46);
-			circle(c, cx, cy, R, 0xFF666666);
+			// Futuristic laser arena: layered rings, illuminated hub and a multi-pass neon beam.
+			int pulse = (int) (Math.sin(t * 4.2) * 2);
+			circle(c, cx, cy, R, 0xFF526477);
+			circle(c, cx, cy, R - 5, 0x555B83A8);
+			circle(c, cx, cy, Math.max(8, R / 3), 0x334B83A8);
+			circle(c, cx, cy, 7 + pulse, 0xFFFF6688);
+			circle(c, cx, cy, 3 + pulse / 2, 0xFFFFE6EE);
 			double w = width();
-			for (int k = 0; k <= 4; k++) {
-				double a = theta - w * k / 4.0;
-				line(c, cx, cy, cx + (int) (Math.cos(a) * R), cy + (int) (Math.sin(a) * R), k == 0 ? 0xFFFF2222 : 0x66FF5555);
+			for (int k = 8; k >= 0; k--) {
+				double a = theta - w * k / 8.0;
+				int ex = cx + (int) (Math.cos(a) * R), ey = cy + (int) (Math.sin(a) * R);
+				int glow = k == 0 ? 0x99FF174F : 0x33FF315F;
+				line(c, cx, cy, ex, ey, glow);
 			}
+			int lx = cx + (int) (Math.cos(theta) * R), ly = cy + (int) (Math.sin(theta) * R);
+			line(c, cx, cy, lx, ly, 0xFFFF315F);
+			line(c, cx, cy, lx, ly, 0xFFFFE4EA);
 			int size = aliveCount > 150 ? 3 : aliveCount > 40 ? 5 : 7;
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
