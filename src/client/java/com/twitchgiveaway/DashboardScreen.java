@@ -20,6 +20,7 @@ public class DashboardScreen extends Screen {
 	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn, smallerBtn, biggerBtn;
 	private int left, top;
 	private boolean draggingPanel;
+	private boolean panelMoveMode;
 	private double dragMouseX, dragMouseY;
 	private int dragStartLeft, dragStartTop;
 
@@ -106,10 +107,13 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + 0.05); Config.save(); }).bounds(left, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move HUD ←"), b -> { Config.hudX = Math.max(0, (Config.hudX < 0 ? this.width - 196 : Config.hudX) - 12); Config.save(); }).bounds(left, by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("HUD ↑"), b -> { Config.hudY = Math.max(0, Config.hudY - 12); Config.save(); }).bounds(left + BTN_W + 5, by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("HUD ↓"), b -> { Config.hudY = Math.min(this.height - 90, Config.hudY + 12); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move HUD →"), b -> { Config.hudX = Math.min(this.width - 196, (Config.hudX < 0 ? this.width - 196 : Config.hudX) + 12); Config.save(); }).bounds(left, by + 120, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move HUD: " + (Config.hudMoveMode ? "ON" : "OFF")), b -> {
+			Config.hudMoveMode = !Config.hudMoveMode; Config.save(); this.init(this.width, this.height);
+		}).bounds(left, by + 96, BTN_W + 5, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left + BTN_W + 10, by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Drag panel: " + (panelMoveMode ? "ON" : "OFF")), b -> {
+			panelMoveMode = !panelMoveMode; this.init(this.width, this.height);
+		}).bounds(left, by + 120, BTN_W + 5, BTN_H).build());
 	}
 
 	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
@@ -119,7 +123,7 @@ public class DashboardScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mouseX = event.x(), mouseY = event.y();
 		double ux = unscaleX(mouseX), uy = unscaleY(mouseY);
-		if (event.button() == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
+		if (panelMoveMode && event.button() == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
 			draggingPanel = true;
 			dragMouseX = mouseX; dragMouseY = mouseY;
 			dragStartLeft = left; dragStartTop = top;
@@ -155,6 +159,16 @@ public class DashboardScreen extends Screen {
 		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
 	}
 
+	@Override
+	public void mouseMoved(double mouseX, double mouseY) {
+		super.mouseMoved(unscaleX(mouseX), unscaleY(mouseY));
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		return super.mouseScrolled(unscaleX(mouseX), unscaleY(mouseY), horizontalAmount, verticalAmount);
+	}
+
 	private void saveFields() {
 		Config.channel = channelBox.getValue().trim();
 		Config.prize = prizeBox.getValue().trim();
@@ -187,7 +201,7 @@ public class DashboardScreen extends Screen {
 		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
 		graphics.outline(left - 10, top - 8, PANEL_W + 20, 414, 0xFF7653A5);
 
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		super.extractRenderState(graphics, (int) unscaleX(mouseX), (int) unscaleY(mouseY), delta);
 
 		graphics.text(this.font, "✦ TWITCH GIVEAWAY DASHBOARD", left, top, 0xFFCC9BFF, true);
 		graphics.text(this.font, "Your Twitch channel (read-only, no login needed)", left, top + 13, 0xFFAAAAAA, true);
@@ -212,7 +226,7 @@ public class DashboardScreen extends Screen {
 			case WINNER -> "Winner: " + s.winnerName;
 		};
 		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), info, PANEL_W), left, top + 236, 0xFF55FFFF, true);
-		graphics.text(this.font, "Drag this title bar to move dashboard", left, top + 308, 0xFFAAA0B8, true);
+		graphics.text(this.font, panelMoveMode ? "DRAG MODE: drag the title bar" : "Enable Drag panel to reposition", left, top + 308, 0xFFAAA0B8, true);
 		pose.popMatrix();
 	}
 }
