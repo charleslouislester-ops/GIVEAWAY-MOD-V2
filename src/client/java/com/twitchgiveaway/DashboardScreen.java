@@ -29,7 +29,7 @@ public class DashboardScreen extends Screen {
 	@Override
 	protected void init() {
 		left = Math.max(4, (this.width - PANEL_W) / 2 + Config.dashboardX);
-		top = Math.max(4, (this.height - 346) / 2 + Config.dashboardY);
+		top = Math.max(4, (this.height - 414) / 2 + Config.dashboardY);
 
 		channelBox = new EditBox(this.font, left, top + 24, 150, 18, Component.literal("Twitch channel"));
 		channelBox.setMaxLength(40);
@@ -111,6 +111,47 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Move HUD →"), b -> { Config.hudX = Math.min(this.width - 196, (Config.hudX < 0 ? this.width - 196 : Config.hudX) + 12); Config.save(); }).bounds(left, by + 120, BTN_W, BTN_H).build());
 	}
 
+	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
+	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
+
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		double ux = unscaleX(mouseX), uy = unscaleY(mouseY);
+		if (button == 0 && ux >= left - 10 && ux <= left + PANEL_W + 10 && uy >= top - 8 && uy <= top + 18) {
+			draggingPanel = true;
+			dragMouseX = mouseX; dragMouseY = mouseY;
+			dragStartLeft = left; dragStartTop = top;
+			return true;
+		}
+		return super.mouseClicked(ux, uy, button);
+	}
+
+	@Override
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+		if (draggingPanel && button == 0) {
+			int nx = Math.max(4, Math.min(this.width - PANEL_W - 4, dragStartLeft + (int) ((mouseX - dragMouseX) / Config.dashboardScale)));
+			int ny = Math.max(4, Math.min(this.height - 414, dragStartTop + (int) ((mouseY - dragMouseY) / Config.dashboardScale)));
+			int dx = nx - left, dy = ny - top;
+			left = nx; top = ny;
+			for (var child : this.children()) {
+				if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
+					widget.setPosition(widget.getX() + dx, widget.getY() + dy);
+				}
+			}
+			Config.dashboardX = left - (this.width - PANEL_W) / 2;
+			Config.dashboardY = top - Math.max(4, (this.height - 414) / 2);
+			Config.save();
+			return true;
+		}
+		return super.mouseDragged(unscaleX(mouseX), unscaleY(mouseY), button, dragX / Config.dashboardScale, dragY / Config.dashboardScale);
+	}
+
+	@Override
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		if (button == 0 && draggingPanel) { draggingPanel = false; return true; }
+		return super.mouseReleased(unscaleX(mouseX), unscaleY(mouseY), button);
+	}
+
 	private void saveFields() {
 		Config.channel = channelBox.getValue().trim();
 		Config.prize = prizeBox.getValue().trim();
@@ -139,9 +180,9 @@ public class DashboardScreen extends Screen {
 
 		var pose = graphics.pose();
 		pose.pushMatrix(); pose.translate(left, top); pose.scale((float) Config.dashboardScale, (float) Config.dashboardScale); pose.translate(-left, -top);
-		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 332, 0xE9100D1B);
+		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 406, 0xE9100D1B);
 		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
-		graphics.outline(left - 10, top - 8, PANEL_W + 20, 340, 0xFF7653A5);
+		graphics.outline(left - 10, top - 8, PANEL_W + 20, 414, 0xFF7653A5);
 
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
