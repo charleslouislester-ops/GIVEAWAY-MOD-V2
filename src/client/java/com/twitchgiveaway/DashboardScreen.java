@@ -18,6 +18,9 @@ public class DashboardScreen extends Screen {
 	private EditBox channelBox, prizeBox, minutesBox;
 	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn, smallerBtn, biggerBtn;
 	private int left, top;
+	private boolean draggingPanel;
+	private double dragMouseX, dragMouseY;
+	private int dragStartLeft, dragStartTop;
 
 	public DashboardScreen() {
 		super(Component.literal("Giveaway Dashboard"));
@@ -25,8 +28,8 @@ public class DashboardScreen extends Screen {
 
 	@Override
 	protected void init() {
-		left = (this.width - PANEL_W) / 2;
-		top = Math.max(4, (this.height - 346) / 2);
+		left = Math.max(4, (this.width - PANEL_W) / 2 + Config.dashboardX);
+		top = Math.max(4, (this.height - 346) / 2 + Config.dashboardY);
 
 		channelBox = new EditBox(this.font, left, top + 24, 150, 18, Component.literal("Twitch channel"));
 		channelBox.setMaxLength(40);
@@ -98,6 +101,14 @@ public class DashboardScreen extends Screen {
 			Config.save();
 		}).bounds(left + BTN_W + 5, by + 48, BTN_W, BTN_H).build();
 		this.addRenderableWidget(biggerBtn);
+		this.addRenderableWidget(Button.builder(Component.literal("Panel −"), b -> { Config.dashboardScale = Math.max(0.7, Config.dashboardScale - 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 48, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + 0.05); Config.save(); }).bounds(left, by + 72, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move HUD ←"), b -> { Config.hudX = Math.max(0, (Config.hudX < 0 ? this.width - 196 : Config.hudX) - 12); Config.save(); }).bounds(left, by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("HUD ↑"), b -> { Config.hudY = Math.max(0, Config.hudY - 12); Config.save(); }).bounds(left + BTN_W + 5, by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("HUD ↓"), b -> { Config.hudY = Math.min(this.height - 90, Config.hudY + 12); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 96, BTN_W, BTN_H).build());
+		this.addRenderableWidget(Button.builder(Component.literal("Move HUD →"), b -> { Config.hudX = Math.min(this.width - 196, (Config.hudX < 0 ? this.width - 196 : Config.hudX) + 12); Config.save(); }).bounds(left, by + 120, BTN_W, BTN_H).build());
 	}
 
 	private void saveFields() {
@@ -126,6 +137,8 @@ public class DashboardScreen extends Screen {
 		cancelBtn.active = !idle;
 		testBtn.active = joining;
 
+		var pose = graphics.pose();
+		pose.pushMatrix(); pose.translate(left, top); pose.scale((float) Config.dashboardScale, (float) Config.dashboardScale); pose.translate(-left, -top);
 		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 332, 0xE9100D1B);
 		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
 		graphics.outline(left - 10, top - 8, PANEL_W + 20, 340, 0xFF7653A5);
@@ -139,7 +152,7 @@ public class DashboardScreen extends Screen {
 		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
 		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
-		graphics.text(this.font, "Overlay size: " + Math.round(Config.hudScale * 100) + "%  (35–200%)", left + 230, top + 288, 0xFFCC9BFF, true);
+		graphics.text(this.font, "Overlay " + Math.round(Config.hudScale * 100) + "%  |  Game " + Math.round(Config.arenaScale * 100) + "%  |  Panel " + Math.round(Config.dashboardScale * 100) + "%", left + 230, top + 288, 0xFFCC9BFF, true);
 
 		int gridTop = top + 108;
 		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
@@ -155,5 +168,7 @@ public class DashboardScreen extends Screen {
 			case WINNER -> "Winner: " + s.winnerName;
 		};
 		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), info, PANEL_W), left, top + 236, 0xFF55FFFF, true);
+		graphics.text(this.font, "Drag this title bar to move dashboard", left, top + 308, 0xFFAAA0B8, true);
+		pose.popMatrix();
 	}
 }
