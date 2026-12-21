@@ -114,7 +114,7 @@ public final class GiveawayHud {
 		c.text(G.cut(c, title, aw - 16), ax + 8, ay + 7, 0xFFE7D5FF);
 		s.game.render(c, ax + 6, ay + 20, aw - 12, ah - 26);
 
-			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerUntil + Session.WINNER_SHOW_MS);
+			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerStartMs);
 			if (elapsed < 9000) {
 				for (int i = 0; i < 34; i++) {
 					double seed = i * 2.3999632297;
