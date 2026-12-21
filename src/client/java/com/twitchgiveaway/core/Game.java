@@ -85,6 +85,7 @@ public abstract class Game {
 		if (n == 0) return;
 		int feedH = 3 * 11 + 7;
 		int ah = rh - feedH;
+		c.fill(rx - 2, ry - 2, rx + rw + 2, ry + rh + 2, 0x332B75B9);
 		c.fill(rx, ry, rx + rw, ry + rh, 0xAA100D1A);
 		c.outline(rx, ry, rw, rh, 0xFF49345F);
 		// A subtle animated arena grid gives every minigame a consistent, polished stage.
@@ -175,9 +176,10 @@ public abstract class Game {
 	}
 
 	protected final void line(Canvas c, int x1, int y1, int x2, int y2, int color) {
-		int steps = Math.max(2, (int) (Math.hypot(x2 - x1, y2 - y1) / 2));
+		int steps = Math.max(2, (int) (Math.hypot(x2 - x1, y2 - y1) / 1.25));
 		for (int k = 0; k <= steps; k++) {
 			int px = x1 + (x2 - x1) * k / steps, py = y1 + (y2 - y1) * k / steps;
+			c.fill(px - 1, py - 1, px + 3, py + 3, G.alpha(color, 0.22));
 			c.fill(px, py, px + 2, py + 2, color);
 		}
 	}
