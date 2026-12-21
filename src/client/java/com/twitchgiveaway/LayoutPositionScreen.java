@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Shared dimmed positioning editor for the dashboard panel, game arena and giveaway HUD. */
+/** Focused positioning editor: only the selected element is shown while dragging. */
 public final class LayoutPositionScreen extends Screen {
     public enum Target { PANEL, HUD, ARENA }
     private final Target target;
@@ -37,10 +37,10 @@ public final class LayoutPositionScreen extends Screen {
         g.fill(0, 0, sw, sh, 0xB8000000);
         g.fill(0, 0, sw, 3, 0xFFB46BFF);
         g.text(this.font, "POSITION " + target.name(), sw / 2 - 62, 18, 0xFFFFD76A, true);
-        g.text(this.font, "Drag the highlighted preview. The other elements stay visible.", sw / 2 - 160, 36, 0xFFE5DDF0, false);
-        drawPanel(g, target == Target.PANEL ? 0xE9100D1B : 0x70100D1B, target == Target.PANEL ? 0xFFB46BFF : 0x667653A5);
-        drawArena(g, target == Target.ARENA ? 0xE90C0A16 : 0x650C0A16, target == Target.ARENA ? 0xFFB46BFF : 0x667653A5);
-        drawHud(g, target == Target.HUD ? 0xF2100D1B : 0x70100D1B, target == Target.HUD ? 0xFFB46BFF : 0x667653A5);
+        g.text(this.font, "Only this element is shown. Drag it to reposition.", sw / 2 - 145, 36, 0xFFE5DDF0, false);
+        if (target == Target.PANEL) drawPanel(g, 0xF2100D1B, 0xFFB46BFF);
+        else if (target == Target.ARENA) drawArena(g, 0xF20C0A16, 0xFFB46BFF);
+        else drawHud(g, 0xF2100D1B, 0xFFB46BFF);
         g.text(this.font, "PANEL " + Math.round(Config.dashboardScale * 100) + "%   •   ARENA " + Math.round(Config.arenaScale * 100) + "%   •   HUD " + Math.round(Config.hudScale * 100) + "%", 12, sh - 30, 0xFFCCCCCC, false);
         g.text(this.font, "ESC  •  SAVE AND RETURN TO DASHBOARD", 12, sh - 17, 0xFFFFD76A, false);
     }
@@ -60,9 +60,9 @@ public final class LayoutPositionScreen extends Screen {
     }
 
     private void drawArena(GuiGraphicsExtractor g, int fill, int edge) {
-        int x = (int)Math.round(this.width/2.0 + (arenaLeft()-this.width/2.0)*Config.hudScale);
-        int y = (int)Math.round(this.height/2.0 + (arenaTop()-this.height/2.0)*Config.hudScale);
-        int w = Math.max(70, (int)(arenaWidth()*Config.hudScale)), h = Math.max(55, (int)(arenaHeight()*Config.hudScale));
+        int x = arenaLeft();
+        int y = arenaTop();
+        int w = Math.max(70, arenaWidth()), h = Math.max(55, arenaHeight());
         g.fill(x-3, y-3, x+w+3, y+h+3, 0x553F2670);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
@@ -90,7 +90,7 @@ public final class LayoutPositionScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0) {
             double mx = event.x(), my = event.y();
-            if (target == Target.HUD || target == Target.ARENA) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
+            if (target == Target.HUD) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
             if (target == Target.PANEL) {
                 double s = Config.dashboardScale;
                 mx = panelLeft() + (mx-panelLeft())/s;
@@ -111,7 +111,7 @@ public final class LayoutPositionScreen extends Screen {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (dragging && event.button()==0) {
             double mx=event.x(), my=event.y();
-            if (target==Target.HUD || target==Target.ARENA) { mx=hudLogicalX(mx); my=hudLogicalY(my); }
+            if (target==Target.HUD) { mx=hudLogicalX(mx); my=hudLogicalY(my); }
             if (target==Target.PANEL) {
                 double s=Config.dashboardScale;
                 mx=panelLeft()+(mx-panelLeft())/s; my=panelTop()+(my-panelTop())/s;
