@@ -108,7 +108,7 @@ public class DashboardScreen extends Screen {
 		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Move HUD: " + (Config.hudMoveMode ? "ON" : "OFF")), b -> {
-			Config.hudMoveMode = true; Config.save(); this.minecraft.setScreen(new HudPositionScreen());
+			Config.hudMoveMode = true; Config.save(); this.minecraft.gui.setScreen(new HudPositionScreen());
 		}).bounds(left, by + 96, BTN_W + 5, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left + BTN_W + 10, by + 96, BTN_W, BTN_H).build());
 		this.addRenderableWidget(Button.builder(Component.literal("Drag panel: " + (panelMoveMode ? "ON" : "OFF")), b -> {
