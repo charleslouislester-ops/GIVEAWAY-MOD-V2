@@ -118,6 +118,9 @@ public class DashboardScreen extends Screen {
 	}
 
 
+	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
+	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
+
 	private void saveFields() {
 		Config.channel = channelBox.getValue().trim();
 		Config.prize = prizeBox.getValue().trim();
