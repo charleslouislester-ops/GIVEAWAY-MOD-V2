@@ -18,7 +18,7 @@ public class DashboardScreen extends Screen {
     private enum Tab { GIVEAWAY, CHATS, GAME, HUD, STYLE, BOARD, LOOK }
     private Tab tab = Tab.GIVEAWAY;
 
-    private EditBox channelBox, prizeBox, minutesBox;
+    private EditBox channelBox, prizeBox, minutesBox;\n    private EditBox[] appearanceBoxes = new EditBox[5];\n    private Button applyAppearanceBtn;
     private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
     private int left, top;
 
@@ -111,6 +111,22 @@ public class DashboardScreen extends Screen {
             .bounds(left + PANEL_W - 66, top + 8, 54, 18).build());
     }
 
+    private void applyAppearance() {
+        if (tab == Tab.STYLE) {
+            if (appearanceBoxes[0] != null) Config.dashBackground = Config.parseColor(appearanceBoxes[0].getValue(), Config.dashBackground);
+            if (appearanceBoxes[1] != null) Config.dashPanel = Config.parseColor(appearanceBoxes[1].getValue(), Config.dashPanel);
+            if (appearanceBoxes[2] != null) Config.dashAccent = Config.parseColor(appearanceBoxes[2].getValue(), Config.dashAccent);
+            if (appearanceBoxes[3] != null) Config.dashText = Config.parseColor(appearanceBoxes[3].getValue(), Config.dashText);
+            if (appearanceBoxes[4] != null) Config.dashMuted = Config.parseColor(appearanceBoxes[4].getValue(), Config.dashMuted);
+        } else if (tab == Tab.LOOK) {
+            if (appearanceBoxes[0] != null) Config.lookBackground = Config.parseColor(appearanceBoxes[0].getValue(), Config.lookBackground);
+            if (appearanceBoxes[1] != null) Config.lookPanel = Config.parseColor(appearanceBoxes[1].getValue(), Config.lookPanel);
+            if (appearanceBoxes[2] != null) Config.lookAccent = Config.parseColor(appearanceBoxes[2].getValue(), Config.lookAccent);
+            if (appearanceBoxes[3] != null) Config.lookText = Config.parseColor(appearanceBoxes[3].getValue(), Config.lookText);
+        }
+        Config.save();
+    }
+
     private void switchTab(Tab next) {
         saveFields();
         tab = next;
@@ -138,7 +154,7 @@ public class DashboardScreen extends Screen {
         Config.save();
     }
 
-    @Override public void onClose() { saveFields(); super.onClose(); }
+    @Override public void onClose() { saveFields(); if (tab == Tab.STYLE || tab == Tab.LOOK) applyAppearance(); super.onClose(); }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
@@ -157,19 +173,19 @@ public class DashboardScreen extends Screen {
         pose.scale((float) Config.dashboardScale, (float) Config.dashboardScale);
         pose.translate(-left, -top);
 
-        graphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xCC080611);
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF20D0A18);
-        graphics.fill(left, top, left + PANEL_W, top + 3, 0xFFB46BFF);
-        graphics.fill(left, top, left + 2, top + PANEL_H, 0xFF7653A5);
+        graphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, Config.dashPanel);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, Config.dashBackground);
+        graphics.fill(left, top, left + PANEL_W, top + 3, Config.dashAccent);
+        graphics.fill(left, top, left + 2, top + PANEL_H, Config.dashAccent);
         graphics.outline(left, top, PANEL_W, PANEL_H, 0xFF7653A5);
-        graphics.text(font, "TECHOISNTDEAD'S GIVEAWAYS", left + 12, top + 10, 0xFFB98CFF, true);
-        graphics.text(font, "Close", left + PANEL_W - 58, top + 13, 0xFFE8D9FF, false);
+        graphics.text(font, "TECHOISNTDEAD'S GIVEAWAYS", left + 12, top + 10, Config.dashAccent, true);
+        graphics.text(font, "Close", left + PANEL_W - 58, top + 13, Config.dashText, false);
         graphics.fill(left + 8, top + 58, left + PANEL_W - 8, top + 59, 0xFF49335F);
 
         super.extractRenderState(graphics, (int) unscaleX(mouseX), (int) unscaleY(mouseY), delta);
 
         int x = left + 12, y = top + 82;
-        int muted = 0xFFBEB4CE, accent = 0xFFB98CFF, bright = 0xFFE8D9FF;
+        int muted = Config.dashMuted, accent = 0xFFB98CFF, bright = 0xFFE8D9FF;
         if (tab == Tab.GIVEAWAY) {
             graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
             graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
@@ -197,13 +213,13 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "HUD POSITION & SIZE", x, y - 22, accent, true);
             graphics.text(font, "Scale: " + Math.round(Config.hudScale * 100) + "%", x, y + 96, bright, true);
         } else if (tab == Tab.STYLE) {
-            graphics.text(font, "DASHBOARD SIZE", x, y - 22, accent, true);
+            graphics.text(font, "DASHBOARD STYLE  •  Enter 6 or 8 digit HEX colours", x, y - 22, accent, true);
             graphics.text(font, "Panel scale: " + Math.round(Config.dashboardScale * 100) + "%", x, y + 64, bright, true);
         } else if (tab == Tab.BOARD) {
             graphics.text(font, "PANEL POSITION", x, y - 22, accent, true);
             graphics.text(font, "Drag the panel using the move panel screen.", x, y + 64, muted, false);
         } else if (tab == Tab.LOOK) {
-            graphics.text(font, "ARENA DISPLAY", x, y - 22, accent, true);
+            graphics.text(font, "HUD & ARENA LOOK  •  Enter 6 or 8 digit HEX colours", x, y - 22, accent, true);
             graphics.text(font, "Arena scale: " + Math.round(Config.arenaScale * 100) + "%", x, y + 96, bright, true);
         }
         pose.popMatrix();
