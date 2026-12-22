@@ -30,9 +30,9 @@ public final class Session {
 	public Game game;
 	public String winnerName, winnerLogin;
 	public String popupName;
-\tpublic int duplicatesBlocked;
-\tpublic int totalWinners;
-\tpublic String lastWinnerName = "None yet";
+	public int duplicatesBlocked;
+	public int totalWinners;
+	public String lastWinnerName = "None yet";
 	public long popupUntil;
 	public Consumer<String> localMessage = s -> {};
 
