@@ -68,14 +68,14 @@ public final class Games {
 			for (int k = 0; k < rh - 4; k += 8) c.fill(right, ry + 2 + k, right + 4, ry + 6 + k, (k / 8) % 2 == 0 ? 0xFFFFFFFF : 0xFF222222);
 			int size = n > 150 ? 2 : n > 60 ? 3 : n > 25 ? 4 : 6;
 			for (int i = 0; i < n; i++) {
-				dot(c, left + (int) (p[i] * (right - left)), ry + 6 + (int) (y[i] * (rh - 12)), size, col(i));
+				dot(c, left + (int) (p[i] * (right - left)), ry + 6 + (int) (y[i] * (rh - 12)), size, col(i), i);
 			}
 			int[] t3 = top3();
 			for (int k = 2; k >= 0; k--) {
 				int i = t3[k];
 				if (i < 0) continue;
 				int px = left + (int) (p[i] * (right - left)), py = ry + 6 + (int) (y[i] * (rh - 12));
-				dot(c, px, py, size + 2, k == 0 ? 0xFFFFD700 : 0xFFFFFFFF);
+				dot(c, px, py, size + 2, k == 0 ? 0xFFFFD700 : 0xFFFFFFFF, i);
 				String s = (k + 1) + ". " + names[i];
 				int tx = Math.min(px + 6, rx + rw - c.textWidth(s) - 4);
 				c.text(s, tx, Math.max(ry, py - 4), k == 0 ? 0xFFFFD700 : 0xFFFFFFFF);
@@ -134,7 +134,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 25) label(c, names[i], px, py - 11, 0xFFFFFFFF);
 			}
 		}
@@ -184,7 +184,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 25) label(c, names[i], px, py - 11, 0xFFFFFFFF);
 			}
 		}
@@ -236,7 +236,7 @@ public final class Games {
 			for (int k = 0; k < m; k++) {
 				int px = cx + (int) (Math.cos(ang[k]) * R), py = cy + (int) (Math.sin(ang[k]) * R);
 				boolean hot = k == nearest;
-				dot(c, px, py, hot ? 8 : 5, col(slice[k]));
+				dot(c, px, py, hot ? 8 : 5, col(slice[k]), slice[k]);
 				String s = names[slice[k]];
 				int tw = c.textWidth(s);
 				int tx = Math.cos(ang[k]) >= 0 ? px + 8 : px - 8 - tw;
@@ -351,7 +351,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 20) label(c, names[i], px, py - 12, 0xFFFFFFFF);
 			}
 		}
@@ -396,7 +396,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 15) label(c, names[i], px, py - 11, 0xFFFFFFFF);
 			}
 		}
@@ -453,7 +453,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 14) label(c, names[i], px, py - 11, 0xFFFFFFFF);
 			}
 		}
@@ -603,12 +603,12 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i] || i == holder) continue;
 				int px = rx + (int) (x[i] * rw), py = ry + (int) (y[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 24) label(c, names[i], px, py - 12, 0xFFFFFFFF);
 			}
 			if (alive[holder]) {
 				int px = rx + (int) (x[holder] * rw), py = ry + (int) (y[holder] * rh);
-				dot(c, px, py, 12, 0xFFFF6600);
+				dot(c, px, py, 12, 0xFFFF6600, holder);
 				label(c, "BOMB: " + names[holder], px, py - 16, 0xFFFF6600);
 			}
 			if (t - boomAt < 0.6) circle(c, rx + (int) (boomX * rw), ry + (int) (boomY * rh), (int) ((t - boomAt) * 90) + 4, 0xFFFFCC00);
@@ -790,7 +790,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				int px = cx + (int) (Math.cos(ang[i]) * rad[i] * rw), py = cy + (int) (Math.sin(ang[i]) * rad[i] * rh);
-				dot(c, px, py, size, col(i));
+				dot(c, px, py, size, col(i), i);
 				if (aliveCount <= 20) label(c, names[i], px, py - 11, 0xFFFFFFFF);
 			}
 		}
@@ -836,7 +836,7 @@ public final class Games {
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
 				if (lead < 0 || p[i] > p[lead]) lead = i;
-				dot(c, left + (int) (p[i] * (right - left)), top + (int) (y[i] * ah), size, col(i));
+				dot(c, left + (int) (p[i] * (right - left)), top + (int) (y[i] * ah), size, col(i), i);
 			}
 			if (lead >= 0) {
 				int px = left + (int) (p[lead] * (right - left)), py = top + (int) (y[lead] * ah);
