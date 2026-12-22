@@ -100,6 +100,8 @@ public final class Session {
 				game.update(dt);
 				if (game.isDone()) {
 					winnerName = game.winner();
+					lastWinnerName = winnerName;
+					totalWinners++;
 					winnerStartMs = now;
 					winnerLogin = loginOfName.getOrDefault(winnerName, "");
 					winnerUntil = now + WINNER_SHOW_MS;
