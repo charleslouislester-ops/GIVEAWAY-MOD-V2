@@ -66,6 +66,11 @@ public abstract class Game {
 
 	protected boolean square() { return false; }
 
+	/** Keep every entrant recognizable as a tiny full-body skin, even in crowded games. */
+	protected final int avatarSize() {
+		return n > 150 ? 8 : n > 60 ? 9 : n > 25 ? 11 : 13;
+	}
+
 	public String status() { return aliveCount + " left"; }
 
 	public final boolean isDone() { return done; }
@@ -114,9 +119,9 @@ public abstract class Game {
 		}
 		boolean cameraZoom = done && winnerFocusX >= 0 && winnerFocusY >= 0;
 		if (cameraZoom) {
-			double progress = G.clamp((System.currentTimeMillis() - finishedAtMs) / 4200.0, 0, 1);
+			double progress = G.clamp((System.currentTimeMillis() - finishedAtMs) / 1800.0, 0, 1);
 			double eased = 1.0 - Math.pow(1.0 - progress, 3.2);
-			float zoom = (float) (1.0 + 2.0 * eased);
+			float zoom = (float) (1.0 + 1.35 * eased);
 			c.pushCamera(zoom, winnerFocusX, winnerFocusY, dx + dw / 2f, dy + dh / 2f);
 		}
 		draw(c, dx, dy, dw, dh);
@@ -187,7 +192,7 @@ public abstract class Game {
 		c.fill(cx - h - 2, cy - h - 2, cx - h + s + 2, cy - h + s + 2, G.alpha(color, 0.22 + pulse * 0.12));
 		c.outline(cx - h - 1, cy - h - 1, s + 2, s + 2, G.alpha(color, 0.72 + pulse * 0.22));
 		String playerName = playerIndex >= 0 && playerIndex < n ? names[playerIndex] : nameForColor(color);
-		c.playerPixelated(playerName, cx, cy, Math.max(5, s), color);
+		c.playerPixelated(playerName, cx, cy, Math.max(8, s), color);
 		if (pulse > 0.88) c.fill(cx + h + 2, cy - h - 2, cx + h + 4, cy - h, 0xCCFFFFFF);
 	}
 
