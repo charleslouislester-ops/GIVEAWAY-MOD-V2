@@ -12,6 +12,7 @@ public final class Config {
 	public static String channel = "";
 	public static String minutes = "5";
 	public static String prize = "";
+	public static String giveawayTitle = "TECHOISNTDEAD'S GIVEAWAYS";
 	public static int game = 0;
 	public static double hudScale = 1.0;
 	public static double arenaScale = 1.0;
@@ -46,6 +47,7 @@ public final class Config {
 			channel = p.getProperty("channel", channel);
 			minutes = p.getProperty("minutes", minutes);
 			prize = p.getProperty("prize", prize);
+			giveawayTitle = p.getProperty("giveawayTitle", giveawayTitle);
 			try { game = Integer.parseInt(p.getProperty("game", "0")); } catch (NumberFormatException ignored) {}
 		try { hudScale = Math.max(0.35, Math.min(2.0, Double.parseDouble(p.getProperty("hudScale", "1.0")))); } catch (NumberFormatException ignored) {}
 		try { arenaScale = Math.max(0.5, Math.min(1.5, Double.parseDouble(p.getProperty("arenaScale", "1.0")))); } catch (NumberFormatException ignored) {}
@@ -71,6 +73,7 @@ public final class Config {
 		p.setProperty("channel", channel);
 		p.setProperty("minutes", minutes);
 		p.setProperty("prize", prize);
+		p.setProperty("giveawayTitle", giveawayTitle);
 		p.setProperty("game", Integer.toString(game));
 		p.setProperty("hudScale", Double.toString(hudScale));
 		p.setProperty("arenaScale", Double.toString(arenaScale));
