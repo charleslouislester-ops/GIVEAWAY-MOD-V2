@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 
 /** Focused positioning editor: only the selected element is shown while dragging. */
@@ -141,6 +140,38 @@ public final class LayoutPositionScreen extends Screen {
     @Override public boolean mouseReleased(MouseButtonEvent event) {
         if (event.button()==0 && dragging) { dragging=false; Config.save(); return true; }
         return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
+        boolean shift = Screen.hasShiftDown();
+        if (shift && (key == 265 || key == 264)) {
+            double amount = key == 265 ? 0.05 : -0.05;
+            if (target == Target.HUD) Config.hudScale = (float)Math.max(0.35, Math.min(2.0, Config.hudScale + amount));
+            else if (target == Target.ARENA) Config.arenaScale = (float)Math.max(0.5, Math.min(1.5, Config.arenaScale + amount));
+            else Config.dashboardScale = (float)Math.max(0.7, Math.min(1.3, Config.dashboardScale + amount));
+            Config.save();
+            return true;
+        }
+        int dx = key == 263 ? -4 : key == 262 ? 4 : 0;
+        int dy = key == 265 ? -4 : key == 264 ? 4 : 0;
+        if (shift) { dx *= 2; dy *= 2; }
+        if (dx != 0 || dy != 0) {
+            if (target == Target.HUD) {
+                Config.hudX = Math.max(0, Math.min(this.width - 188, Config.hudX + dx));
+                Config.hudY = Math.max(0, Math.min(this.height - 74, Config.hudY + dy));
+            } else if (target == Target.ARENA) {
+                Config.arenaX = Math.max(0, Math.min(this.width - arenaWidth(), arenaLeft() + dx));
+                Config.arenaY = Math.max(0, Math.min(this.height - arenaHeight(), arenaTop() + dy));
+            } else {
+                Config.dashboardX += dx;
+                Config.dashboardY += dy;
+            }
+            Config.save();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override public void onClose() {
