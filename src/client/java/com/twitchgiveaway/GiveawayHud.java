@@ -37,7 +37,10 @@ public final class GiveawayHud {
 
 		Session s = Session.I;
 		s.tick(dt);
-		if (s.phase == Session.Phase.IDLE && !Config.hudMoveMode) return;
+		// The positioning screen draws its own clean preview; suppress the live HUD
+		// and arena beneath it so no coloured overlay can cover the selected item.
+		if (Config.hudMoveMode) return;
+		if (s.phase == Session.Phase.IDLE) return;
 
 		Minecraft mc = Minecraft.getInstance();
 		Canvas c = new McCanvas(g, mc.font);
