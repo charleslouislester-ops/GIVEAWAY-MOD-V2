@@ -51,11 +51,11 @@ public final class LayoutPositionScreen extends Screen {
     private double hudLogicalY(double y) { return this.height / 2.0 + (y - this.height / 2.0) / Math.max(0.35, Config.hudScale); }
     private int panelLeft() { return (this.width - 340) / 2 + Config.dashboardX; }
     private int panelTop() { return (this.height - 414) / 2 + Config.dashboardY; }
-    private int hudLeft() { return Config.hudX < 0 ? this.width - 260 : Config.hudX; }
+    private int hudLeft() { return Config.hudX == -1 ? this.width - 260 : Config.hudX; }
     private int arenaWidth() { return (int)(Math.min(this.width * 0.66, 580) * Config.arenaScale); }
     private int arenaHeight() { return (int)(Math.min(this.height * 0.68, 350) * Config.arenaScale); }
-    private int arenaLeft() { return Config.arenaX < 0 ? (this.width - arenaWidth()) / 2 : Config.arenaX; }
-    private int arenaTop() { return Config.arenaY < 0 ? (this.height - arenaHeight()) / 2 : Config.arenaY; }
+    private int arenaLeft() { return Config.arenaX == -1 ? (this.width - arenaWidth()) / 2 : Config.arenaX; }
+    private int arenaTop() { return Config.arenaY == -1 ? (this.height - arenaHeight()) / 2 : Config.arenaY; }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
