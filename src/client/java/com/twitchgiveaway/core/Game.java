@@ -161,14 +161,17 @@ public abstract class Game {
 	protected final int col(int i) { return G.colorFor(names[i]); }
 
 	protected final void dot(Canvas c, int cx, int cy, int s, int color) {
+		dot(c, cx, cy, s, color, -1);
+	}
+
+	protected final void dot(Canvas c, int cx, int cy, int s, int color, int playerIndex) {
 		int h = s / 2;
 		double pulse = 0.5 + 0.5 * Math.sin(t * 5.0 + cx * 0.013 + cy * 0.017);
-		// Layered bloom, animated colour ring and a crisp bright centre make
-		// every entrant read like a proper game token instead of a flat pixel.
 		c.fill(cx - h - 4, cy - h - 4, cx - h + s + 4, cy - h + s + 4, G.alpha(color, 0.10 + pulse * 0.08));
 		c.fill(cx - h - 2, cy - h - 2, cx - h + s + 2, cy - h + s + 2, G.alpha(color, 0.22 + pulse * 0.12));
 		c.outline(cx - h - 1, cy - h - 1, s + 2, s + 2, G.alpha(color, 0.72 + pulse * 0.22));
-		c.playerPixelated(nameForColor(color), cx, cy, Math.max(5, s), color);
+		String playerName = playerIndex >= 0 && playerIndex < n ? names[playerIndex] : nameForColor(color);
+		c.playerPixelated(playerName, cx, cy, Math.max(5, s), color);
 		if (pulse > 0.88) c.fill(cx + h + 2, cy - h - 2, cx + h + 4, cy - h, 0xCCFFFFFF);
 	}
 
