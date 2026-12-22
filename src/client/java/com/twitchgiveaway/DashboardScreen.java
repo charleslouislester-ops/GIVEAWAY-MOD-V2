@@ -61,22 +61,22 @@ public class DashboardScreen extends Screen {
 
             addRenderableWidget(Button.builder(Component.literal("‹"), b -> { Config.game = Math.floorMod(Config.game - 1, Games.ALL.size()); Config.save(); })
                 .bounds(x, y + 55, 28, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("All games ›"), b -> switchTab(Tab.GAME))
-                .bounds(x + 214, y + 78, 105, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("All games"), b -> switchTab(Tab.GAME))
+                .bounds(x + 322, y + 60, 102, 20).build());
             addRenderableWidget(Button.builder(Component.literal("›"), b -> { Config.game = (Config.game + 1) % Games.ALL.size(); Config.save(); })
                 .bounds(x + 292, y + 55, 28, 20).build());
 
             int by = top + 260;
-            startBtn = Button.builder(Component.literal("Draw winner now"), b -> {
+            startBtn = Button.builder(Component.literal("Start giveaway"), b -> {
                 saveFields();
                 if (Session.I.start(Config.game, Config.prize, Config.minutesValue()) && !TwitchChat.isRunning())
                     Session.I.notice = "Not connected to Twitch - only test viewers can join";
             }).bounds(x, by, 132, 22).build(); addRenderableWidget(startBtn);
             nowBtn = Button.builder(Component.literal("Start game"), b -> Session.I.startGameNow())
                 .bounds(x + 138, by, 92, 22).build(); addRenderableWidget(nowBtn);
-            testBtn = Button.builder(Component.literal("+5 test"), b -> Session.I.addTestViewers(5))
+            testBtn = Button.builder(Component.literal("Add 5 test"), b -> Session.I.addTestViewers(5))
                 .bounds(x + 236, by, 82, 22).build(); addRenderableWidget(testBtn);
-            cancelBtn = Button.builder(Component.literal("Cancel"), b -> Session.I.cancel())
+            cancelBtn = Button.builder(Component.literal("Cancel giveaway"), b -> Session.I.cancel())
                 .bounds(x + 324, by, 100, 22).build(); addRenderableWidget(cancelBtn);
         } else if (tab == Tab.CHATS) {
             addRenderableWidget(Button.builder(Component.literal("Disconnect all"), b -> TwitchChat.disconnect())
@@ -211,7 +211,7 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
             graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
             graphics.text(font, "GAME MODE", x, y + 47, muted, false);
-            graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 190), x + 36, y + 60, bright, true);
+            graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 170), x + 36, y + 60, bright, true);
             graphics.text(font, "ENTRY TIME", x + 220, y + 47, muted, false);
             graphics.text(font, Config.minutes + " min", x + 220, y + 60, accent, true);
             graphics.text(font, "PRIZE", x, y + 83, muted, false);
