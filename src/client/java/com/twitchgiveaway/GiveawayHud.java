@@ -169,11 +169,41 @@ public final class GiveawayHud {
 		int aw = sw, ah = sh;
 		int ax = 0, ay = 0;
 		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
+		// Animated sci-fi stage backdrop: fine grid, drifting stars and edge glow.
+		long sceneMs = System.currentTimeMillis();
+		double sceneT = sceneMs / 1000.0;
+		for (int gx = 0; gx < aw; gx += 48) {
+			c.fill(gx, 28, gx + 1, ah - 8, 0x163F91B5);
+		}
+		for (int gy = 36; gy < ah; gy += 48) {
+			c.fill(0, gy, aw, gy + 1, 0x123F91B5);
+		}
+		for (int i = 0; i < 54; i++) {
+			double seed = i * 2.3999632297;
+			int px = (int) Math.floor((Math.sin(seed * 1.7) * 0.5 + 0.5) * Math.max(1, aw - 3));
+			int py = 30 + (int) Math.floor((Math.cos(seed * 2.3) * 0.5 + 0.5) * Math.max(1, ah - 42));
+			int twinkle = (int) (65 + 90 * (0.5 + 0.5 * Math.sin(sceneT * 1.8 + seed)));
+			c.fill(px, py, px + 2, py + 2, (twinkle << 24) | 0x00A9DFFF);
+		}
 		c.fill(ax, ay, ax + aw, ay + 3, Config.lookAccent);
-		String title = s.gameName() + "  -  " + s.game.status();
-		c.fill(0, 3, Math.min(sw, c.textWidth(title) + 20), 21, 0x990D0A18);
-		c.text(G.cut(c, title, aw - 16), 10, 8, Config.lookText);
-		s.game.render(c, ax + 8, ay + 26, aw - 16, ah - 34);
+		c.fill(ax, ah - 3, ax + aw, ah, G.alpha(Config.lookAccent, 0.75));
+		String title = s.gameName();
+		String status = s.game.status().toUpperCase();
+		c.fill(0, 3, aw, 27, 0xDD0D0A18);
+		c.fill(10, 25, Math.min(aw - 10, c.textWidth(title) + 22), 27, Config.lookAccent);
+		c.text(G.cut(c, title, aw - 190), 12, 9, Config.lookText);
+		int statusW = c.textWidth(status);
+		c.text(status, aw - statusW - 14, 9, Config.lookAccent);
+		int liveX = aw - statusW - 27;
+		int liveAlpha = (int) (150 + 105 * (0.5 + 0.5 * Math.sin(sceneT * 5.0)));
+		c.fill(liveX - 8, 11, liveX - 3, 16, (liveAlpha << 24) | 0x0055FF99);
+		// Corner brackets frame the playfield without covering the action.
+		int bracket = Math.min(aw, ah) / 18;
+		c.fill(5, 31, 7 + bracket, 33, Config.lookAccent);
+		c.fill(5, 31, 7, 31 + bracket, Config.lookAccent);
+		c.fill(aw - 7 - bracket, 31, aw - 5, 33, Config.lookAccent);
+		c.fill(aw - 7, 31, aw - 5, 31 + bracket, Config.lookAccent);
+		s.game.render(c, ax + 10, ay + 34, aw - 20, ah - 46);
 
 			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerStartMs);
 			if (elapsed < 9000) {
