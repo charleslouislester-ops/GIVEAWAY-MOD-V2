@@ -164,7 +164,8 @@ public final class GiveawayHud {
 		int aw = Math.min(sw, (int) Math.round(sw * 0.86 * Config.arenaScale));
 		int ah = Math.min(sh, (int) Math.round(sh * 0.86 * Config.arenaScale));
 		int ax = (sw - aw) / 2, ay = (sh - ah) / 2;
-		c.fill(0, 0, sw, sh, Config.lookBackground);\n\t\tc.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
+		c.fill(0, 0, sw, sh, Config.lookBackground);
+		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
 		// Animated sci-fi stage backdrop: fine grid, drifting stars and edge glow.
 		long sceneMs = System.currentTimeMillis();
 		double sceneT = sceneMs / 1000.0;
