@@ -24,6 +24,7 @@ public final class Session {
 	public String prize = "";
 	public String notice = "";
 	public long joinEndMs;
+	public long joinStartMs;
 	public long winnerStartMs;
 	public Game game;
 	public String winnerName, winnerLogin;
@@ -41,6 +42,13 @@ public final class Session {
 
 	public int joined() { return byLogin.size(); }
 
+	public List<String> entrants() { return new ArrayList<>(byLogin.values()); }
+
+	public double joinProgress() {
+		if (joinStartMs <= 0 || joinEndMs <= joinStartMs) return 0;
+		return G.clamp((double) (System.currentTimeMillis() - joinStartMs) / (joinEndMs - joinStartMs), 0, 1);
+	}
+
 	public String gameName() { return Games.nameOf(gameIndex); }
 
 	public long msLeft() { return Math.max(0, joinEndMs - System.currentTimeMillis()); }
@@ -50,7 +58,8 @@ public final class Session {
 		byLogin.clear(); loginOfName.clear(); usedNames.clear(); testCounter = 0;
 		gameIndex = gameIdx;
 		prize = prizeText == null ? "" : prizeText.trim();
-		joinEndMs = System.currentTimeMillis() + (long) (Math.max(0.05, Math.min(120, minutes)) * 60_000);
+		joinStartMs = System.currentTimeMillis();
+		joinEndMs = joinStartMs + (long) (Math.max(0.05, Math.min(120, minutes)) * 60_000);
 		popupName = null; winnerName = null; winnerLogin = null; winnerStartMs = 0; game = null;
 		phase = Phase.JOINING;
 		notice = "";
