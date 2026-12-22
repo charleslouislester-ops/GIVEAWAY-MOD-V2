@@ -33,7 +33,7 @@ public final class SkinPixels {
     private SkinPixels() {}
 
     public static int[] pixels(String username) {
-        if (username == null || username.isBlank()) return null;
+        if (username == null || !username.matches("[A-Za-z0-9_]{1,16}")) return null;
         String key = username.toLowerCase(Locale.ROOT);
         int[] found = CACHE.get(key);
         if (found != null) return found;
