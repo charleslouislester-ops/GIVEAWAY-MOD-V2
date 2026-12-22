@@ -64,7 +64,7 @@ public class DashboardScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("All games"), b -> switchTab(Tab.GAME))
                 .bounds(x + 322, y + 60, 102, 20).build());
             addRenderableWidget(Button.builder(Component.literal("›"), b -> { Config.game = (Config.game + 1) % Games.ALL.size(); Config.save(); })
-                .bounds(x + 292, y + 55, 28, 20).build());
+                .bounds(x + 180, y + 55, 28, 20).build());
 
             int by = top + 260;
             startBtn = Button.builder(Component.literal("Start giveaway"), b -> {
@@ -211,7 +211,7 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
             graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
             graphics.text(font, "GAME MODE", x, y + 47, muted, false);
-            graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 170), x + 36, y + 60, bright, true);
+            graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 138), x + 34, y + 60, bright, true);
             graphics.text(font, "ENTRY TIME", x + 220, y + 47, muted, false);
             graphics.text(font, Config.minutes + " min", x + 220, y + 60, accent, true);
             graphics.text(font, "PRIZE", x, y + 83, muted, false);
@@ -219,8 +219,8 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "!join YourIGN", x + 220, y + 103, accent, true);
             graphics.text(font, s.joined() + " joined  •  " + (s.phase == Session.Phase.JOINING ? G.clock(s.msLeft()) + " left" : "Ready"), x, y + 128, 0xFF75E6B3, true);
             String state = switch (s.phase) { case IDLE -> "Ready to start"; case JOINING -> "Entries are open"; case PLAYING -> "Game running"; case WINNER -> "Winner: " + s.winnerName; };
-            graphics.text(font, G.cut(new McCanvas(graphics, font), state, PANEL_W - 24), x, y + 150, bright, false);
-            graphics.text(font, "Tip: viewers enter with !join TheirMinecraftIGN", x, top + 236, muted, false);
+            graphics.text(font, G.cut(new McCanvas(graphics, font), state, PANEL_W - 24), x, y + 145, bright, false);
+            graphics.text(font, "Tip: viewers enter with !join TheirMinecraftIGN", x, top + 248, muted, false);
         } else if (tab == Tab.CHATS) {
             graphics.text(font, "TWITCH CHAT CONNECTION", x, y - 22, accent, true);
             graphics.text(font, "Connect to the channel whose chat will control entries.", x, y + 32, muted, false);
