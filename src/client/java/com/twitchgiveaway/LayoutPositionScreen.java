@@ -43,6 +43,7 @@ public final class LayoutPositionScreen extends Screen {
     public LayoutPositionScreen(Target target) {
         super(Component.literal("Position " + target.name()));
         this.target = target;
+        Config.hudMoveMode = true;
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -80,7 +81,6 @@ public final class LayoutPositionScreen extends Screen {
         int x = arenaLeft();
         int y = arenaTop();
         int w = Math.max(70, arenaWidth()), h = Math.max(55, arenaHeight());
-        g.fill(x-3, y-3, x+w+3, y+h+3, 0x553F2670);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
         g.outline(x, y, w, h, edge);
@@ -91,7 +91,6 @@ public final class LayoutPositionScreen extends Screen {
         int x = (int)Math.round(this.width/2.0 + (hudLeft()-this.width/2.0)*Config.hudScale);
         int y = (int)Math.round(this.height/2.0 + (Config.hudY-this.height/2.0)*Config.hudScale);
         int w = (int)(252*Config.hudScale), h = (int)(66*Config.hudScale);
-        g.fill(x-4, y-4, x+w+4, y+h+4, 0x553FCF91);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
         g.outline(x, y, w, h, edge);
