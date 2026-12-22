@@ -80,7 +80,7 @@ public final class GiveawayHud {
 		c.text(mode, x + (w - c.textWidth(mode)) / 2, y + 7, 0xFFFFFFFF);
 		String state = s.phase == Session.Phase.JOINING ? "LIVE" : s.phase == Session.Phase.PLAYING ? "PLAYING" : "WINNER";
 		c.text(state, x + w - pad - c.textWidth(state), y + 7,
-			s.phase == Session.Phase.JOINING ? 0xFF79E6B4 : 0xFFFFD76A);
+			s.phase == Session.Phase.JOINING ? Config.lookAccent : Config.lookAccent);
 
 		int contentY = y + headerH + 5;
 		long left = s.msLeft();
@@ -161,12 +161,12 @@ public final class GiveawayHud {
 		int aw = (int) (Math.min(sw * 0.66, 580) * Config.arenaScale), ah = (int) (Math.min(sh * 0.68, 350) * Config.arenaScale);
 		int ax = Config.arenaX < 0 ? (sw - aw) / 2 : Math.max(0, Math.min(sw - aw, Config.arenaX));
 		int ay = Config.arenaY < 0 ? (sh - ah) / 2 : Math.max(0, Math.min(sh - ah, Config.arenaY));
-		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, 0x553F2670);
-		c.fill(ax, ay, ax + aw, ay + ah, 0xE90C0A16);
+		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, Config.lookPanel);
+		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
 		c.fill(ax, ay, ax + aw, ay + 3, Config.lookAccent);
 		c.outline(ax, ay, aw, ah, Config.lookAccent);
 		String title = s.gameName() + "  -  " + s.game.status();
-		c.text(G.cut(c, title, aw - 16), ax + 8, ay + 7, 0xFFE7D5FF);
+		c.text(G.cut(c, title, aw - 16), ax + 8, ay + 7, Config.lookText);
 		s.game.render(c, ax + 6, ay + 20, aw - 12, ah - 26);
 
 			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerStartMs);
@@ -175,7 +175,7 @@ public final class GiveawayHud {
 					double seed = i * 2.3999632297;
 					int px = (int) ((sw * 0.5 + Math.sin(seed) * sw * 0.46 + Math.cos(elapsed / 420.0 + seed) * 20 + sw) % sw);
 					int py = (int) ((elapsed / 18.0 + i * 23) % (sh + 30)) - 15;
-					int color = switch (i % 4) { case 0 -> 0xFFFFD76A; case 1 -> Config.lookAccent; case 2 -> 0xFF75E6B3; default -> 0xFF72CFFF; };
+					int color = switch (i % 4) { case 0 -> 0xFFFFD76A; case 1 -> Config.lookAccent; case 2 -> 0xFF75E6B3; default -> Config.lookText; };
 					c.fill(px, py, px + 3, py + 6, color);
 				}
 			}
@@ -190,7 +190,7 @@ public final class GiveawayHud {
 			int glow = (int) (0x35 + 0x45 * (0.5 + 0.5 * Math.sin(elapsed / 180.0)));
 			c.fill(bx - 5, by - 5, bx + bw + 5, by + bh + 5, (glow << 24) | 0x00FFC8);
 			c.fill(bx - 3, by - 3, bx + bw + 3, by + bh + 3, 0x66FFC857);
-			c.fill(bx, by, bx + bw, by + bh, 0xF20D0A18);
+			c.fill(bx, by, bx + bw, by + bh, Config.lookBackground);
 			c.fill(bx, by, bx + bw, by + 3, 0xFFFFD76A);
 			c.outline(bx, by, bw, bh, 0xFFFFD76A);
 			String head = "WINNER";
@@ -202,7 +202,7 @@ public final class GiveawayHud {
 			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 78, G.colorFor(name), Math.min(1.25f, scale));
 			if (!s.prize.isEmpty()) {
 				String p = "Prize: " + G.cut(c, s.prize, bw - 30);
-				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 15, 0xFF79E6B4);
+				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 15, Config.lookAccent);
 			}
 		}
 	}
