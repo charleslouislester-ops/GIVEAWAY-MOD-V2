@@ -96,7 +96,7 @@ public class DashboardScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("HUD +"), b -> { Config.hudScale = Math.min(2, Config.hudScale + .05); Config.save(); }).bounds(x + 98, y + 30, 90, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(x, y + 60, 130, 22).build());
         } else if (tab == Tab.STYLE) {
-            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.themePreset, 3)]), b -> { Config.applyDashboardPreset(Config.themePreset + 1); switchTab(Tab.STYLE); }).bounds(x, y, 190, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.themePreset, 3)]), b -> { applyAppearance(); Config.applyDashboardPreset(Config.themePreset + 1); clearWidgets(); init(); }).bounds(x, y, 190, 22).build());
             String[] names = {"Background", "Panel", "Accent", "Text", "Muted"};
             int[] values = {Config.dashBackground, Config.dashPanel, Config.dashAccent, Config.dashText, Config.dashMuted};
             for (int i=0;i<5;i++) {
@@ -112,7 +112,7 @@ public class DashboardScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Move panel"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.PANEL))).bounds(x, y, 130, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Reset panel position"), b -> { Config.dashboardX = 0; Config.dashboardY = 0; Config.save(); }).bounds(x, y + 30, 160, 22).build());
         } else if (tab == Tab.LOOK) {
-            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.lookPreset, 3)]), b -> { Config.applyLookPreset(Config.lookPreset + 1); switchTab(Tab.LOOK); }).bounds(x, y, 220, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.lookPreset, 3)]), b -> { applyAppearance(); Config.applyLookPreset(Config.lookPreset + 1); clearWidgets(); init(); }).bounds(x, y, 220, 22).build());
             String[] names = {"Background", "Panel", "Accent", "Text"};
             int[] values = {Config.lookBackground, Config.lookPanel, Config.lookAccent, Config.lookText};
             for (int i=0;i<4;i++) {
@@ -198,7 +198,7 @@ public class DashboardScreen extends Screen {
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, Config.dashBackground);
         graphics.fill(left, top, left + PANEL_W, top + 3, Config.dashAccent);
         graphics.fill(left, top, left + 2, top + PANEL_H, Config.dashAccent);
-        graphics.outline(left, top, PANEL_W, PANEL_H, 0xFF7653A5);
+        graphics.outline(left, top, PANEL_W, PANEL_H, Config.dashAccent);
         graphics.text(font, "TECHOISNTDEAD'S GIVEAWAYS", left + 12, top + 10, Config.dashAccent, true);
         graphics.text(font, "Close", left + PANEL_W - 58, top + 13, Config.dashText, false);
         graphics.fill(left + 8, top + 58, left + PANEL_W - 8, top + 59, 0xFF49335F);
@@ -206,7 +206,7 @@ public class DashboardScreen extends Screen {
         super.extractRenderState(graphics, (int) unscaleX(mouseX), (int) unscaleY(mouseY), delta);
 
         int x = left + 12, y = top + 82;
-        int muted = Config.dashMuted, accent = 0xFFB98CFF, bright = 0xFFE8D9FF;
+        int muted = Config.dashMuted, accent = Config.dashAccent, bright = Config.dashText;
         if (tab == Tab.GIVEAWAY) {
             graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
             graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
@@ -234,13 +234,18 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "HUD POSITION & SIZE", x, y - 22, accent, true);
             graphics.text(font, "Scale: " + Math.round(Config.hudScale * 100) + "%", x, y + 96, bright, true);
         } else if (tab == Tab.STYLE) {
-            graphics.text(font, "DASHBOARD STYLE  •  Enter 6 or 8 digit HEX colours", x, y - 22, accent, true);
+            graphics.text(font, "DASHBOARD STYLE  •  Enter HEX colours, then Apply", x, y - 22, accent, true);
+            graphics.text(font, "Background", x, y + 38, muted, false); graphics.text(font, "Panel", x + 210, y + 38, muted, false);
+            graphics.text(font, "Accent", x, y + 86, muted, false); graphics.text(font, "Text", x + 210, y + 86, muted, false);
+            graphics.text(font, "Muted text", x, y + 134, muted, false);
             graphics.text(font, "Panel scale: " + Math.round(Config.dashboardScale * 100) + "%", x, y + 64, bright, true);
         } else if (tab == Tab.BOARD) {
             graphics.text(font, "PANEL POSITION", x, y - 22, accent, true);
             graphics.text(font, "Drag the panel using the move panel screen.", x, y + 64, muted, false);
         } else if (tab == Tab.LOOK) {
-            graphics.text(font, "HUD & ARENA LOOK  •  Enter 6 or 8 digit HEX colours", x, y - 22, accent, true);
+            graphics.text(font, "HUD & ARENA LOOK  •  Enter HEX colours, then Apply", x, y - 22, accent, true);
+            graphics.text(font, "Background", x, y + 40, muted, false); graphics.text(font, "Panel", x + 210, y + 40, muted, false);
+            graphics.text(font, "Accent", x, y + 88, muted, false); graphics.text(font, "Text", x + 210, y + 88, muted, false);
             graphics.text(font, "Arena scale: " + Math.round(Config.arenaScale * 100) + "%", x, y + 96, bright, true);
         }
         pose.popMatrix();
