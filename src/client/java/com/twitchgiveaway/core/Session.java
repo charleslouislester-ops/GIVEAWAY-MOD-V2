@@ -16,7 +16,7 @@ public final class Session {
 	public enum Phase { IDLE, JOINING, PLAYING, WINNER }
 
 	public static final Session I = new Session();
-	public static final long WINNER_SHOW_MS = 25_000;
+	public static final long WINNER_SHOW_MS = 5_000;
 	public static final long POPUP_MS = 6_500;
 
 	public Phase phase = Phase.IDLE;
