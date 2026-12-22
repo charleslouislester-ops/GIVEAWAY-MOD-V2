@@ -33,6 +33,16 @@ public final class McCanvas implements Canvas {
 
 	@Override public int textWidth(String s) { return font.width(s); }
 
+	@Override public void pushCamera(float zoom, float focusX, float focusY, float centerX, float centerY) {
+		Matrix3x2fStack pose = g.pose();
+		pose.pushMatrix();
+		pose.translate(centerX, centerY);
+		pose.scale(zoom, zoom);
+		pose.translate(-focusX, -focusY);
+	}
+
+	@Override public void popCamera() { g.pose().popMatrix(); }
+
 	@Override public void playerPixelated(String name, int cx, int cy, int size, int fallbackColor) {
 		int[] pixels = SkinPixels.pixels(name);
 		int width = Math.max(8, size);
