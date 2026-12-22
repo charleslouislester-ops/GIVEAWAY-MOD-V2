@@ -28,7 +28,7 @@ public final class LayoutPositionScreen extends Screen {
 
     private void moveBy(int dx, int dy) {
         if (target == Target.HUD) {
-            Config.hudX = Math.max(0, Math.min(this.width - 188, hudLeft() + dx));
+            Config.hudX = Math.max(0, Math.min(this.width - 252, hudLeft() + dx));
             Config.hudY = Math.max(0, Math.min(this.height - 74, Config.hudY + dy));
         } else if (target == Target.ARENA) {
             Config.arenaX = Math.max(0, Math.min(this.width - arenaWidth(), arenaLeft() + dx));
@@ -51,7 +51,7 @@ public final class LayoutPositionScreen extends Screen {
     private double hudLogicalY(double y) { return this.height / 2.0 + (y - this.height / 2.0) / Math.max(0.35, Config.hudScale); }
     private int panelLeft() { return (this.width - 340) / 2 + Config.dashboardX; }
     private int panelTop() { return Math.max(4, (this.height - 414) / 2 + Config.dashboardY); }
-    private int hudLeft() { return Config.hudX < 0 ? this.width - 196 : Config.hudX; }
+    private int hudLeft() { return Config.hudX < 0 ? this.width - 260 : Config.hudX; }
     private int arenaWidth() { return (int)(Math.min(this.width * 0.66, 580) * Config.arenaScale); }
     private int arenaHeight() { return (int)(Math.min(this.height * 0.68, 350) * Config.arenaScale); }
     private int arenaLeft() { return Config.arenaX < 0 ? (this.width - arenaWidth()) / 2 : Config.arenaX; }
@@ -102,7 +102,7 @@ public final class LayoutPositionScreen extends Screen {
     private void drawHud(GuiGraphicsExtractor g, int fill, int edge) {
         int x = (int)Math.round(this.width/2.0 + (hudLeft()-this.width/2.0)*Config.hudScale);
         int y = (int)Math.round(this.height/2.0 + (Config.hudY-this.height/2.0)*Config.hudScale);
-        int w = (int)(188*Config.hudScale), h = (int)(66*Config.hudScale);
+        int w = (int)(252*Config.hudScale), h = (int)(66*Config.hudScale);
         g.fill(x-4, y-4, x+w+4, y+h+4, target == Target.HUD ? 0x663FCF91 : 0x333FCF91);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
@@ -131,7 +131,7 @@ public final class LayoutPositionScreen extends Screen {
                 if (target == Target.HUD) { mx = hudLogicalX(mx); my = hudLogicalY(my); }
                 int x, y, w, h;
                 if (target == Target.ARENA) { x=arenaLeft(); y=arenaTop(); w=arenaWidth(); h=arenaHeight(); }
-                else { x=hudLeft(); y=Config.hudY; w=196; h=74; }
+                else { x=hudLeft(); y=Config.hudY; w=252; h=74; }
                 if (mx >= x-10 && mx <= x+w+10 && my >= y-10 && my <= y+h+10) {
                     dragging=true; grabX=mx-x; grabY=my-y; return true;
                 }
