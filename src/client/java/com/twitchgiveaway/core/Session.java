@@ -29,7 +29,10 @@ public final class Session {
 	public long endFlashUntilMs;
 	public Game game;
 	public String winnerName, winnerLogin;
-	public String popupName;\n\tpublic int duplicatesBlocked;\n\tpublic int totalWinners;\n\tpublic String lastWinnerName = "None yet";
+	public String popupName;
+\tpublic int duplicatesBlocked;
+\tpublic int totalWinners;
+\tpublic String lastWinnerName = "None yet";
 	public long popupUntil;
 	public Consumer<String> localMessage = s -> {};
 
