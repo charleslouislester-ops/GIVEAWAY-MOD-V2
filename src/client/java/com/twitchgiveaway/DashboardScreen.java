@@ -94,17 +94,35 @@ public class DashboardScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("HUD +"), b -> { Config.hudScale = Math.min(2, Config.hudScale + .05); Config.save(); }).bounds(x + 98, y + 30, 90, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(x, y + 60, 130, 22).build());
         } else if (tab == Tab.STYLE) {
-            addRenderableWidget(Button.builder(Component.literal("Panel −"), b -> { Config.dashboardScale = Math.max(.7, Config.dashboardScale - .05); Config.save(); }).bounds(x, y, 100, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + .05); Config.save(); }).bounds(x + 108, y, 100, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Reset panel size"), b -> { Config.dashboardScale = 1; Config.save(); }).bounds(x, y + 30, 150, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.themePreset, 3)]), b -> { Config.applyDashboardPreset(Config.themePreset + 1); switchTab(Tab.STYLE); }).bounds(x, y, 190, 22).build());
+            String[] names = {"Background", "Panel", "Accent", "Text", "Muted"};
+            int[] values = {Config.dashBackground, Config.dashPanel, Config.dashAccent, Config.dashText, Config.dashMuted};
+            for (int i=0;i<5;i++) {
+                int row=i/2, col=i%2, bx=x+col*210, by=y+34+row*48;
+                appearanceBoxes[i] = new EditBox(font, bx, by+14, 116, 19, Component.literal(names[i] + " HEX"));
+                appearanceBoxes[i].setMaxLength(8); appearanceBoxes[i].setValue(Config.hex(values[i])); addRenderableWidget(appearanceBoxes[i]);
+            }
+            addRenderableWidget(Button.builder(Component.literal("Apply colours"), b -> applyAppearance()).bounds(x+250, y+132, 150, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Panel −"), b -> { Config.dashboardScale = Math.max(.7, Config.dashboardScale - .05); Config.save(); }).bounds(x, y + 184, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + .05); Config.save(); }).bounds(x + 108, y + 184, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset panel size"), b -> { Config.dashboardScale = 1; Config.save(); }).bounds(x, y + 214, 150, 22).build());
         } else if (tab == Tab.BOARD) {
             addRenderableWidget(Button.builder(Component.literal("Move panel"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.PANEL))).bounds(x, y, 130, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Reset panel position"), b -> { Config.dashboardX = 0; Config.dashboardY = 0; Config.save(); }).bounds(x, y + 30, 160, 22).build());
         } else if (tab == Tab.LOOK) {
-            addRenderableWidget(Button.builder(Component.literal("Move arena"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA))).bounds(x, y, 130, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(.5, Config.arenaScale - .05); Config.save(); }).bounds(x, y + 30, 100, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + .05); Config.save(); }).bounds(x + 108, y + 30, 100, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Reset arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.arenaScale = 1; Config.save(); }).bounds(x, y + 60, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Theme: " + new String[]{"Purple", "Ice blue", "Rose"}[Math.floorMod(Config.lookPreset, 3)]), b -> { Config.applyLookPreset(Config.lookPreset + 1); switchTab(Tab.LOOK); }).bounds(x, y, 220, 22).build());
+            String[] names = {"Background", "Panel", "Accent", "Text"};
+            int[] values = {Config.lookBackground, Config.lookPanel, Config.lookAccent, Config.lookText};
+            for (int i=0;i<4;i++) {
+                int row=i/2, col=i%2, bx=x+col*210, by=y+36+row*48;
+                appearanceBoxes[i] = new EditBox(font, bx, by+14, 116, 19, Component.literal(names[i] + " HEX"));
+                appearanceBoxes[i].setMaxLength(8); appearanceBoxes[i].setValue(Config.hex(values[i])); addRenderableWidget(appearanceBoxes[i]);
+            }
+            addRenderableWidget(Button.builder(Component.literal("Apply colours"), b -> applyAppearance()).bounds(x+250, y+132, 150, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Move arena"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA))).bounds(x, y + 184, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(.5, Config.arenaScale - .05); Config.save(); }).bounds(x, y + 214, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + .05); Config.save(); }).bounds(x + 108, y + 214, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.arenaScale = 1; Config.save(); }).bounds(x, y + 244, 130, 22).build());
         }
 
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
@@ -129,6 +147,7 @@ public class DashboardScreen extends Screen {
 
     private void switchTab(Tab next) {
         saveFields();
+        if (tab == Tab.STYLE || tab == Tab.LOOK) applyAppearance();
         tab = next;
         clearWidgets();
         init();
