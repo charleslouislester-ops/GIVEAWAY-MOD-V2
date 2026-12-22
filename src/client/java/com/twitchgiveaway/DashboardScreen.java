@@ -18,13 +18,13 @@ public class DashboardScreen extends Screen {
     private enum Tab { GIVEAWAY, CHATS, GAME, HUD, STYLE, BOARD, LOOK }
     private Tab tab = Tab.GIVEAWAY;
 
-    private EditBox channelBox, prizeBox, minutesBox;
+    private EditBox channelBox, prizeBox, minutesBox, titleBox;
     private EditBox[] appearanceBoxes = new EditBox[5];
     private Button applyAppearanceBtn;
     private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
     private int left, top;
 
-    public DashboardScreen() { super(Component.literal("TECHOISNTDEAD's Giveaways")); }
+    public DashboardScreen() { super(Component.literal(Config.giveawayTitle)); }
 
     @Override
     protected void init() {
@@ -54,6 +54,8 @@ public class DashboardScreen extends Screen {
         }
 
         if (tab == Tab.GIVEAWAY) {
+            titleBox = new EditBox(font, x, y + 130, 208, 19, Component.literal("Giveaway title"));
+            titleBox.setMaxLength(48); titleBox.setValue(Config.giveawayTitle); addRenderableWidget(titleBox);
             prizeBox = new EditBox(font, x, y + 100, 208, 19, Component.literal("Prize"));
             prizeBox.setMaxLength(60); prizeBox.setValue(Config.prize); addRenderableWidget(prizeBox);
             minutesBox = new EditBox(font, x + 216, y + 55, 62, 19, Component.literal("Minutes"));
@@ -172,6 +174,7 @@ public class DashboardScreen extends Screen {
         if (channelBox != null) Config.channel = channelBox.getValue().trim();
         if (prizeBox != null) Config.prize = prizeBox.getValue().trim();
         if (minutesBox != null) Config.minutes = minutesBox.getValue().trim();
+        if (titleBox != null) { String value = titleBox.getValue().trim(); if (!value.isEmpty()) Config.giveawayTitle = value; }
         Config.save();
     }
 
@@ -199,7 +202,7 @@ public class DashboardScreen extends Screen {
         graphics.fill(left, top, left + PANEL_W, top + 3, Config.dashAccent);
         graphics.fill(left, top, left + 2, top + PANEL_H, Config.dashAccent);
         graphics.outline(left, top, PANEL_W, PANEL_H, Config.dashAccent);
-        graphics.text(font, "TECHOISNTDEAD'S GIVEAWAYS", left + 12, top + 10, Config.dashAccent, true);
+        graphics.text(font, G.cut(new McCanvas(graphics, font), Config.giveawayTitle.toUpperCase(), PANEL_W - 90), left + 12, top + 10, Config.dashAccent, true);
         graphics.text(font, "Close", left + PANEL_W - 58, top + 13, Config.dashText, false);
         graphics.fill(left + 8, top + 58, left + PANEL_W - 8, top + 59, 0xFF49335F);
 
@@ -215,6 +218,7 @@ public class DashboardScreen extends Screen {
             graphics.text(font, "ENTRY TIME", x + 220, y + 47, muted, false);
             graphics.text(font, Config.minutes + " min", x + 220, y + 60, accent, true);
             graphics.text(font, "PRIZE", x, y + 83, muted, false);
+            graphics.text(font, "GIVEAWAY TITLE", x, y + 119, muted, false);
             graphics.text(font, "JOIN COMMAND", x + 220, y + 83, muted, false);
             graphics.text(font, "!join YourIGN", x + 220, y + 103, accent, true);
             graphics.text(font, s.joined() + " joined  •  " + (s.phase == Session.Phase.JOINING ? G.clock(s.msLeft()) + " left" : "Ready"), x, y + 128, 0xFF75E6B3, true);
