@@ -82,6 +82,7 @@ public final class Session {
 		game = Games.create(gameIndex);
 		game.start(new ArrayList<>(byLogin.values()));
 		phase = Phase.PLAYING;
+		GameAudio.gameStart();
 	}
 
 	public void cancel() {
