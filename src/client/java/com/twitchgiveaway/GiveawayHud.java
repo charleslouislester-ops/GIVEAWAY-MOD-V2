@@ -202,47 +202,7 @@ public final class GiveawayHud {
 		c.fill(aw - 7, 31, aw - 5, 31 + bracket, Config.lookAccent);
 		s.game.render(c, ax + 10, ay + 34, aw - 20, ah - 46);
 
-			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerStartMs);
-			if (elapsed < 9000) {
-				for (int i = 0; i < 34; i++) {
-					double seed = i * 2.3999632297;
-					int px = (int) ((sw * 0.5 + Math.sin(seed) * sw * 0.46 + Math.cos(elapsed / 420.0 + seed) * 20 + sw) % sw);
-					int py = (int) ((elapsed / 18.0 + i * 23) % (sh + 30)) - 15;
-					int color = switch (i % 4) { case 0 -> 0xFFFFD76A; case 1 -> Config.lookAccent; case 2 -> 0xFF75E6B3; default -> Config.lookText; };
-					c.fill(px, py, px + 3, py + 6, color);
-				}
-			}
-		if (s.phase == Session.Phase.WINNER) {
-			String name = String.valueOf(s.winnerName);
-			double reveal = Math.min(1.0, elapsed / 2400.0);
-			// Cinematic ease-out zoom: the winner card and name glide into focus
-			// instead of popping onto the arena in a single frame.
-			double eased = 1.0 - Math.pow(1.0 - reveal, 4.0);
-			double overshoot = reveal >= 1.0 ? 1.0 : 1.0 + 0.055 * Math.sin(reveal * Math.PI);
-			float revealScale = (float) (0.58 + 0.42 * eased);
-			float scale = (float) (2.7 * revealScale * overshoot);
-			int nameW = (int) (c.textWidth(name) * scale);
-			int bw = Math.min(aw - 12, Math.max(nameW + 40, 220)), bh = s.prize.isEmpty() ? 116 : 132;
-			int bx = ax + (aw - bw) / 2, by = ay + (ah - bh) / 2;
-			int glow = (int) (0x35 + 0x45 * (0.5 + 0.5 * Math.sin(elapsed / 180.0)));
-			c.fill(bx - 5, by - 5, bx + bw + 5, by + bh + 5, (glow << 24) | 0x00FFC8);
-			c.fill(bx - 3, by - 3, bx + bw + 3, by + bh + 3, 0x66FFC857);
-			c.fill(bx, by, bx + bw, by + bh, Config.lookBackground);
-			c.fill(bx, by, bx + bw, by + 3, 0xFFFFD76A);
-			c.outline(bx, by, bw, bh, 0xFFFFD76A);
-			String head = "WINNER";
-			c.textScaled(head, bx + (bw - (int) (c.textWidth(head) * 1.5f)) / 2, by + 6, 0xFFFFD76A, 1.5f);
-			double portraitProgress = Math.min(1.0, elapsed / 3000.0);
-			double portraitEase = 1.0 - Math.pow(1.0 - portraitProgress, 3.0);
-			int portraitSize = (int) (10 + 46 * portraitEase);
-			c.playerPixelated(name, bx + bw / 2, by + 48, Math.max(16, portraitSize), G.colorFor(name));
-			if (nameW > bw - 12) scale = Math.max(1f, (bw - 12f) / c.textWidth(name));
-			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 78, G.colorFor(name), Math.min(1.25f, scale));
-			if (!s.prize.isEmpty()) {
-				String p = "Prize: " + G.cut(c, s.prize, bw - 30);
-				c.text(p, bx + (bw - c.textWidth(p)) / 2, by + bh - 15, Config.lookAccent);
-			}
-		}
+
 	}
 
 	private static void drawWinnerPortrait(Canvas c, String name, int cx, int cy, int size) {
