@@ -18,7 +18,9 @@ public class DashboardScreen extends Screen {
     private enum Tab { GIVEAWAY, CHATS, GAME, HUD, STYLE, BOARD, LOOK }
     private Tab tab = Tab.GIVEAWAY;
 
-    private EditBox channelBox, prizeBox, minutesBox;\n    private EditBox[] appearanceBoxes = new EditBox[5];\n    private Button applyAppearanceBtn;
+    private EditBox channelBox, prizeBox, minutesBox;
+    private EditBox[] appearanceBoxes = new EditBox[5];
+    private Button applyAppearanceBtn;
     private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
     private int left, top;
 
