@@ -52,9 +52,12 @@ public final class GiveawayHud {
 		pose.translate(sw / 2f, sh / 2f);
 		pose.scale(scale, scale);
 		pose.translate(-sw / 2f, -sh / 2f);
-		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) drawArena(c, s, sw, sh);
-		int bottom = drawWidget(c, s, sw, sh);
-		if (s.phase == Session.Phase.JOINING) drawJoinPopup(c, s, sw, bottom);
+		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) {
+			drawArena(c, s, sw, sh);
+		} else if (s.phase == Session.Phase.JOINING) {
+			int bottom = drawWidget(c, s, sw, sh);
+			drawJoinPopup(c, s, sw, bottom);
+		}
 		pose.popMatrix();
 	}
 
@@ -161,16 +164,16 @@ public final class GiveawayHud {
 
 	// ---- game arena in the middle of the screen ----
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
-		int aw = (int) (Math.min(sw * 0.66, 580) * Config.arenaScale), ah = (int) (Math.min(sh * 0.68, 350) * Config.arenaScale);
-		int ax = Config.arenaX == -1 ? (sw - aw) / 2 : Config.arenaX;
-		int ay = Config.arenaY == -1 ? (sh - ah) / 2 : Config.arenaY;
-		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, Config.lookPanel);
+		// During a live game the arena becomes a true full-screen presentation;
+		// the saved move-mode size and position remain available for previews.
+		int aw = sw, ah = sh;
+		int ax = 0, ay = 0;
 		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
 		c.fill(ax, ay, ax + aw, ay + 3, Config.lookAccent);
-		c.outline(ax, ay, aw, ah, Config.lookAccent);
 		String title = s.gameName() + "  -  " + s.game.status();
-		c.text(G.cut(c, title, aw - 16), ax + 8, ay + 7, Config.lookText);
-		s.game.render(c, ax + 6, ay + 20, aw - 12, ah - 26);
+		c.fill(0, 3, Math.min(sw, c.textWidth(title) + 20), 21, 0x990D0A18);
+		c.text(G.cut(c, title, aw - 16), 10, 8, Config.lookText);
+		s.game.render(c, ax + 8, ay + 26, aw - 16, ah - 34);
 
 			long elapsed = Math.max(0, System.currentTimeMillis() - s.winnerStartMs);
 			if (elapsed < 9000) {
