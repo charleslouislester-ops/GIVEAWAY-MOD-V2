@@ -53,8 +53,8 @@ public final class LayoutPositionScreen extends Screen {
     private int panelLeft() { return (this.width - 240) / 2 + Config.dashboardX; }
     private int panelTop() { return (this.height - 276) / 2 + Config.dashboardY; }
     private int hudLeft() { return Config.hudX == -1 ? this.width - 260 : Config.hudX; }
-    private int arenaWidth() { return (int)(Math.min(this.width * 0.66, 580) * Config.arenaScale); }
-    private int arenaHeight() { return (int)(Math.min(this.height * 0.68, 350) * Config.arenaScale); }
+    private int arenaWidth() { return Math.min(this.width, (int)(this.width * 0.86 * Config.arenaScale)); }
+    private int arenaHeight() { return Math.min(this.height, (int)(this.height * 0.86 * Config.arenaScale)); }
     private int arenaLeft() { return Config.arenaX == -1 ? (this.width - arenaWidth()) / 2 : Config.arenaX; }
     private int arenaTop() { return Config.arenaY == -1 ? (this.height - arenaHeight()) / 2 : Config.arenaY; }
 
