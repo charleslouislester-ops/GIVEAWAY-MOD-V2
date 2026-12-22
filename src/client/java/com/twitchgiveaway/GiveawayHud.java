@@ -75,7 +75,7 @@ public final class GiveawayHud {
 		c.outline(x, y, w, h, Config.lookAccent);
 
 		c.fill(x + 2, y + 2, x + w - 2, y + headerH, Config.lookPanel);
-		c.text("GIVEAWAY", x + pad, y + 7, Config.lookText);
+		c.text(G.cut(c, Config.giveawayTitle.toUpperCase(), 112), x + pad, y + 7, Config.lookText);
 		String mode = G.cut(c, s.gameName(), 94);
 		c.text(mode, x + (w - c.textWidth(mode)) / 2, y + 7, 0xFFFFFFFF);
 		String state = s.phase == Session.Phase.JOINING ? "LIVE" : s.phase == Session.Phase.PLAYING ? "PLAYING" : "WINNER";
