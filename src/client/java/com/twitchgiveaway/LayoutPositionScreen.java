@@ -49,8 +49,8 @@ public final class LayoutPositionScreen extends Screen {
 
     private double hudLogicalX(double x) { return this.width / 2.0 + (x - this.width / 2.0) / Math.max(0.35, Config.hudScale); }
     private double hudLogicalY(double y) { return this.height / 2.0 + (y - this.height / 2.0) / Math.max(0.35, Config.hudScale); }
-    private int panelLeft() { return (this.width - 340) / 2 + Config.dashboardX; }
-    private int panelTop() { return (this.height - 414) / 2 + Config.dashboardY; }
+    private int panelLeft() { return (this.width - 240) / 2 + Config.dashboardX; }
+    private int panelTop() { return (this.height - 276) / 2 + Config.dashboardY; }
     private int hudLeft() { return Config.hudX == -1 ? this.width - 260 : Config.hudX; }
     private int arenaWidth() { return (int)(Math.min(this.width * 0.66, 580) * Config.arenaScale); }
     private int arenaHeight() { return (int)(Math.min(this.height * 0.68, 350) * Config.arenaScale); }
@@ -69,8 +69,8 @@ public final class LayoutPositionScreen extends Screen {
 
     private void drawPanel(GuiGraphicsExtractor g, int fill, int edge) {
         double scale = Config.dashboardScale;
-        int x = panelLeft() - (int)(10 * scale), y = panelTop() - (int)(8 * scale);
-        int w = (int)(360 * scale), h = (int)(414 * scale);
+        int x = panelLeft() - (int)(7 * scale), y = panelTop() - (int)(6 * scale);
+        int w = (int)(254 * scale), h = (int)(276 * scale);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, y+3, edge);
         g.outline(x, y, w, h, edge);
@@ -106,8 +106,8 @@ public final class LayoutPositionScreen extends Screen {
             double mx = event.x(), my = event.y();
             if (target == Target.PANEL) {
                 double scale = Config.dashboardScale;
-                double x = panelLeft() - 10 * scale;
-                double y = panelTop() - 8 * scale;
+                double x = panelLeft() - 7 * scale;
+                double y = panelTop() - 6 * scale;
                 // This editor contains no controls: any left-click grabs the panel.
                 // Keeping the click offset prevents the panel snapping its corner to the cursor.
                 dragging = true;
@@ -135,8 +135,8 @@ public final class LayoutPositionScreen extends Screen {
                 double scale = Config.dashboardScale;
                 double panelX = mx - grabX;
                 double panelY = my - grabY;
-                Config.dashboardX = (int)Math.round(panelX + 10 * scale - (this.width - 340) / 2.0);
-                Config.dashboardY = (int)Math.round(panelY + 8 * scale - (this.height - 414) / 2.0);
+                Config.dashboardX = (int)Math.round(panelX + 7 * scale - (this.width - 240) / 2.0);
+                Config.dashboardY = (int)Math.round(panelY + 6 * scale - (this.height - 276) / 2.0);
             } else if (target==Target.HUD) {
                 mx=hudLogicalX(mx); my=hudLogicalY(my);
                 Config.hudX=(int)(mx-grabX);
