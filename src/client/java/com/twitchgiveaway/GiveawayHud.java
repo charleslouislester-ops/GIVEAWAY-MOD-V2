@@ -87,8 +87,8 @@ public final class GiveawayHud {
 		String clock = s.phase == Session.Phase.JOINING ? G.clock(left) : s.phase == Session.Phase.PLAYING ? "LIVE" : "DONE";
 		c.textScaled(clock, x + pad, contentY + 1, left < 10_000 && s.phase == Session.Phase.JOINING ? 0xFFFF8585 : 0xFFFFFFFF, 2.15f);
 		c.text("Type in chat:", x + 112, contentY + 4, 0xFFD8CBEA);
-		c.text("!join", x + 112, contentY + 17, 0xFFB98CFF);
-		c.text(s.phase == Session.Phase.JOINING ? "to enter the giveaway" : "entries are closed", x + 112, contentY + 29, 0xFF9E91B4);
+		c.text("!join YourIGN", x + 112, contentY + 17, 0xFFB98CFF);
+		c.text(s.phase == Session.Phase.JOINING ? "enter your Minecraft name" : "entries are closed", x + 112, contentY + 29, 0xFF9E91B4);
 
 		int prizeY = contentY + topH - 2;
 		String prize = s.prize.isEmpty() ? "Prize: Not set" : "Prize: " + G.cut(c, s.prize, 174);
