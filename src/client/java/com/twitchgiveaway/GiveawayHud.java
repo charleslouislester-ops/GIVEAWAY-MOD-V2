@@ -46,19 +46,20 @@ public final class GiveawayHud {
 		Canvas c = new McCanvas(g, mc.font);
 		int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
 
-		var pose = g.pose();
-		pose.pushMatrix();
-		float scale = (float) Config.hudScale;
-		pose.translate(sw / 2f, sh / 2f);
-		pose.scale(scale, scale);
-		pose.translate(-sw / 2f, -sh / 2f);
 		if (s.phase == Session.Phase.PLAYING || s.phase == Session.Phase.WINNER) {
+			// Arena sizing is independent from the small HUD widget scale.
 			drawArena(c, s, sw, sh);
 		} else if (s.phase == Session.Phase.JOINING) {
+			var pose = g.pose();
+			pose.pushMatrix();
+			float scale = (float) Config.hudScale;
+			pose.translate(sw / 2f, sh / 2f);
+			pose.scale(scale, scale);
+			pose.translate(-sw / 2f, -sh / 2f);
 			int bottom = drawWidget(c, s, sw, sh);
 			drawJoinPopup(c, s, sw, bottom);
+			pose.popMatrix();
 		}
-		pose.popMatrix();
 	}
 
 
@@ -166,9 +167,11 @@ public final class GiveawayHud {
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
 		// During a live game the arena becomes a true full-screen presentation;
 		// the saved move-mode size and position remain available for previews.
-		int aw = sw, ah = sh;
-		int ax = 0, ay = 0;
-		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
+		// Start at 86% of the screen; Arena + grows this to a true full-screen stage.
+		int aw = Math.min(sw, (int) Math.round(sw * 0.86 * Config.arenaScale));
+		int ah = Math.min(sh, (int) Math.round(sh * 0.86 * Config.arenaScale));
+		int ax = (sw - aw) / 2, ay = (sh - ah) / 2;
+		c.fill(0, 0, sw, sh, Config.lookBackground);\n\t\tc.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
 		// Animated sci-fi stage backdrop: fine grid, drifting stars and edge glow.
 		long sceneMs = System.currentTimeMillis();
 		double sceneT = sceneMs / 1000.0;
