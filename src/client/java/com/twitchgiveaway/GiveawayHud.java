@@ -141,14 +141,7 @@ public final class GiveawayHud {
 	}
 
 	private static void drawEntryHead(Canvas c, String name, int x, int y) {
-		int base = G.colorFor(name);
-		int dark = (base & 0xFF000000) | ((((base >> 16) & 0xFF) / 2) << 16)
-			| ((((base >> 8) & 0xFF) / 2) << 8) | ((base & 0xFF) / 2);
-		c.fill(x, y, x + 8, y + 8, dark);
-		c.fill(x + 1, y + 1, x + 7, y + 6, base);
-		c.fill(x + 2, y + 3, x + 3, y + 4, 0xFF211A2B);
-		c.fill(x + 5, y + 3, x + 6, y + 4, 0xFF211A2B);
-		c.fill(x + 3, y + 6, x + 5, y + 7, 0xFF211A2B);
+		c.playerPixelated(name, x + 4, y + 7, 7, G.colorFor(name));
 	}
 	// ---- "NAME joined" pop-up under the widget; a new join simply replaces the old one ----
 	private static void drawJoinPopup(Canvas c, Session s, int sw, int widgetBottom) {
