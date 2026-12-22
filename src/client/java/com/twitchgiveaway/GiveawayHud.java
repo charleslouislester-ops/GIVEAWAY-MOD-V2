@@ -241,7 +241,7 @@ public final class GiveawayHud {
 			double portraitProgress = Math.min(1.0, elapsed / 3000.0);
 			double portraitEase = 1.0 - Math.pow(1.0 - portraitProgress, 3.0);
 			int portraitSize = (int) (10 + 46 * portraitEase);
-			drawWinnerPortrait(c, name, bx + bw / 2, by + 48, portraitSize);
+			c.playerPixelated(name, bx + bw / 2, by + 48, Math.max(16, portraitSize), G.colorFor(name));
 			if (nameW > bw - 12) scale = Math.max(1f, (bw - 12f) / c.textWidth(name));
 			c.textScaled(name, bx + (bw - (int) (c.textWidth(name) * scale)) / 2, by + 78, G.colorFor(name), Math.min(1.25f, scale));
 			if (!s.prize.isEmpty()) {
