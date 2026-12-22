@@ -168,12 +168,13 @@ public abstract class Game {
 		c.fill(cx - h - 4, cy - h - 4, cx - h + s + 4, cy - h + s + 4, G.alpha(color, 0.10 + pulse * 0.08));
 		c.fill(cx - h - 2, cy - h - 2, cx - h + s + 2, cy - h + s + 2, G.alpha(color, 0.22 + pulse * 0.12));
 		c.outline(cx - h - 1, cy - h - 1, s + 2, s + 2, G.alpha(color, 0.72 + pulse * 0.22));
-		c.fill(cx - h, cy - h, cx - h + s, cy - h + s, color);
-		if (s >= 4) {
-			c.fill(cx - h + 1, cy - h + 1, cx - h + 2, cy - h + 2, 0xCCFFFFFF);
-			c.fill(cx - h + s - 2, cy - h + s - 2, cx - h + s - 1, cy - h + s - 1, 0x88FFFFFF);
-		}
+		c.playerPixelated(nameForColor(color), cx, cy, Math.max(5, s), color);
 		if (pulse > 0.88) c.fill(cx + h + 2, cy - h - 2, cx + h + 4, cy - h, 0xCCFFFFFF);
+	}
+
+	private String nameForColor(int color) {
+		for (int i = 0; i < n; i++) if (col(i) == color) return names[i];
+		return n > 0 ? names[0] : "Steve";
 	}
 
 	protected final void label(Canvas c, String s, int cx, int cy, int color) {
