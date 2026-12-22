@@ -66,7 +66,7 @@ public final class Games {
 			int left = rx + 10, right = rx + rw - 14;
 			c.fill(left, ry + 2, left + 2, ry + rh - 2, 0xFF888888);
 			for (int k = 0; k < rh - 4; k += 8) c.fill(right, ry + 2 + k, right + 4, ry + 6 + k, (k / 8) % 2 == 0 ? 0xFFFFFFFF : 0xFF222222);
-			int size = n > 150 ? 2 : n > 60 ? 3 : n > 25 ? 4 : 6;
+			int size = avatarSize();
 			for (int i = 0; i < n; i++) {
 				dot(c, left + (int) (p[i] * (right - left)), ry + 6 + (int) (y[i] * (rh - 12)), size, col(i), i);
 			}
@@ -831,7 +831,7 @@ public final class Games {
 			label(c, green ? "GREEN LIGHT" : "RED LIGHT", rx + rw / 2, ry + 4, 0xFFFFFFFF);
 			int left = rx + 10, right = rx + rw - 14, top = ry + 18, ah = rh - 20;
 			for (int k = 0; k < ah; k += 8) c.fill(right, top + k, right + 4, top + 4 + k, (k / 8) % 2 == 0 ? 0xFFFFFFFF : 0xFF222222);
-			int size = aliveCount > 150 ? 2 : aliveCount > 60 ? 3 : aliveCount > 25 ? 4 : 6;
+			int size = avatarSize();
 			int lead = -1;
 			for (int i = 0; i < n; i++) {
 				if (!alive[i]) continue;
