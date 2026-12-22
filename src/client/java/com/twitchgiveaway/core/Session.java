@@ -92,6 +92,7 @@ public final class Session {
 	}
 
 	public void tick(double dt) {
+		GameAudio.tick();
 		TwitchChat.Msg m;
 		while ((m = TwitchChat.INBOX.poll()) != null) handleChat(m.login(), m.display(), m.text());
 		long now = System.currentTimeMillis();
