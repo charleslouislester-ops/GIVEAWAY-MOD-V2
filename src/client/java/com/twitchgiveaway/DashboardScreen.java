@@ -12,187 +12,200 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** The L-key dashboard: connect Twitch, pick a game, set prize + join time, start. */
+/** Compact, tabbed giveaway control panel. */
 public class DashboardScreen extends Screen {
-	private static final int PANEL_W = 340, COLS = 3, BTN_W = 110, BTN_H = 20, ROW = 22;
+    private static final int PANEL_W = 448, PANEL_H = 344;
+    private enum Tab { GIVEAWAY, CHATS, GAME, HUD, STYLE, BOARD, LOOK }
+    private Tab tab = Tab.GIVEAWAY;
 
-	private EditBox channelBox, prizeBox, minutesBox;
-	private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn, smallerBtn, biggerBtn;
-	private int left, top;
-	private boolean draggingPanel;
-		private double dragMouseX, dragMouseY;
-	private int dragStartLeft, dragStartTop;
+    private EditBox channelBox, prizeBox, minutesBox;
+    private Button connectBtn, disconnectBtn, startBtn, nowBtn, cancelBtn, testBtn;
+    private int left, top;
 
-	public DashboardScreen() {
-		super(Component.literal("Giveaway Dashboard"));
-	}
+    public DashboardScreen() { super(Component.literal("TECHOISNTDEAD's Giveaways")); }
 
-	@Override
-	protected void init() {
-		left = Math.max(4, (this.width - PANEL_W) / 2 + Config.dashboardX);
-		top = Math.max(4, (this.height - 414) / 2 + Config.dashboardY);
+    @Override
+    protected void init() {
+        left = Math.max(4, (width - PANEL_W) / 2 + Config.dashboardX);
+        top = Math.max(4, (height - PANEL_H) / 2 + Config.dashboardY);
+        int x = left + 12, y = top + 82;
 
-		channelBox = new EditBox(this.font, left, top + 24, 150, 18, Component.literal("Twitch channel"));
-		channelBox.setMaxLength(40);
-		channelBox.setValue(Config.channel);
-		this.addRenderableWidget(channelBox);
+        // Tabs stay visible on every page.
+        String[] labels = {"Giveaway", "Chats", "Game", "HUD", "Style", "Board", "Look"};
+        int[] widths = {63, 52, 48, 42, 48, 50, 43};
+        int tx = left + 8;
+        for (int i = 0; i < labels.length; i++) {
+            final Tab target = Tab.values()[i];
+            int tw = widths[i];
+            addRenderableWidget(Button.builder(Component.literal(labels[i]), b -> switchTab(target))
+                .bounds(tx, top + 34, tw, 20).build());
+            tx += tw + 4;
+        }
 
-		connectBtn = Button.builder(Component.literal("Connect"), b -> {
-			saveFields();
-			TwitchChat.connect(channelBox.getValue());
-		}).bounds(left + 154, top + 23, 90, 20).build();
-		this.addRenderableWidget(connectBtn);
+        if (tab == Tab.GIVEAWAY || tab == Tab.CHATS) {
+            channelBox = new EditBox(font, x, y, 188, 19, Component.literal("Twitch channel"));
+            channelBox.setMaxLength(40); channelBox.setValue(Config.channel); addRenderableWidget(channelBox);
+            connectBtn = Button.builder(Component.literal("Connect"), b -> { saveFields(); TwitchChat.connect(channelBox.getValue()); })
+                .bounds(x + 194, y, 105, 20).build(); addRenderableWidget(connectBtn);
+            disconnectBtn = Button.builder(Component.literal("Disconnect"), b -> TwitchChat.disconnect())
+                .bounds(x + 305, y, 119, 20).build(); addRenderableWidget(disconnectBtn);
+        }
 
-		disconnectBtn = Button.builder(Component.literal("Disconnect"), b -> TwitchChat.disconnect())
-			.bounds(left + 248, top + 23, 92, 20).build();
-		this.addRenderableWidget(disconnectBtn);
+        if (tab == Tab.GIVEAWAY) {
+            prizeBox = new EditBox(font, x, y + 100, 208, 19, Component.literal("Prize"));
+            prizeBox.setMaxLength(60); prizeBox.setValue(Config.prize); addRenderableWidget(prizeBox);
+            minutesBox = new EditBox(font, x + 216, y + 55, 62, 19, Component.literal("Minutes"));
+            minutesBox.setMaxLength(6); minutesBox.setValue(Config.minutes); addRenderableWidget(minutesBox);
 
-		prizeBox = new EditBox(this.font, left, top + 70, 220, 18, Component.literal("Prize"));
-		prizeBox.setMaxLength(60);
-		prizeBox.setValue(Config.prize);
-		this.addRenderableWidget(prizeBox);
+            addRenderableWidget(Button.builder(Component.literal("‹"), b -> { Config.game = Math.floorMod(Config.game - 1, Games.ALL.size()); Config.save(); })
+                .bounds(x, y + 55, 28, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("All games ›"), b -> switchTab(Tab.GAME))
+                .bounds(x + 214, y + 78, 105, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("›"), b -> { Config.game = (Config.game + 1) % Games.ALL.size(); Config.save(); })
+                .bounds(x + 292, y + 55, 28, 20).build());
 
-		minutesBox = new EditBox(this.font, left + 230, top + 70, 60, 18, Component.literal("Minutes"));
-		minutesBox.setMaxLength(6);
-		minutesBox.setValue(Config.minutes);
-		this.addRenderableWidget(minutesBox);
+            int by = top + 260;
+            startBtn = Button.builder(Component.literal("Draw winner now"), b -> {
+                saveFields();
+                if (Session.I.start(Config.game, Config.prize, Config.minutesValue()) && !TwitchChat.isRunning())
+                    Session.I.notice = "Not connected to Twitch - only test viewers can join";
+            }).bounds(x, by, 132, 22).build(); addRenderableWidget(startBtn);
+            nowBtn = Button.builder(Component.literal("Start game"), b -> Session.I.startGameNow())
+                .bounds(x + 138, by, 92, 22).build(); addRenderableWidget(nowBtn);
+            testBtn = Button.builder(Component.literal("+5 test"), b -> Session.I.addTestViewers(5))
+                .bounds(x + 236, by, 82, 22).build(); addRenderableWidget(testBtn);
+            cancelBtn = Button.builder(Component.literal("Cancel"), b -> Session.I.cancel())
+                .bounds(x + 324, by, 100, 22).build(); addRenderableWidget(cancelBtn);
+        } else if (tab == Tab.CHATS) {
+            addRenderableWidget(Button.builder(Component.literal("Disconnect all"), b -> TwitchChat.disconnect())
+                .bounds(x, y + 54, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Back to giveaway"), b -> switchTab(Tab.GIVEAWAY))
+                .bounds(x + 138, y + 54, 140, 22).build());
+        } else if (tab == Tab.GAME) {
+            int cols = 4, bw = 102, bh = 22;
+            for (int i = 0; i < Games.ALL.size(); i++) {
+                final int index = i;
+                addRenderableWidget(Button.builder(Component.literal(Games.nameOf(i)), b -> { Config.game = index; Config.save(); })
+                    .bounds(x + (i % cols) * 106, y + (i / cols) * 26, bw, bh).build());
+            }
+        } else if (tab == Tab.HUD) {
+            addRenderableWidget(Button.builder(Component.literal("Move HUD"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.HUD))).bounds(x, y, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("HUD −"), b -> { Config.hudScale = Math.max(.35, Config.hudScale - .05); Config.save(); }).bounds(x, y + 30, 90, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("HUD +"), b -> { Config.hudScale = Math.min(2, Config.hudScale + .05); Config.save(); }).bounds(x + 98, y + 30, 90, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(x, y + 60, 130, 22).build());
+        } else if (tab == Tab.STYLE) {
+            addRenderableWidget(Button.builder(Component.literal("Panel −"), b -> { Config.dashboardScale = Math.max(.7, Config.dashboardScale - .05); Config.save(); }).bounds(x, y, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + .05); Config.save(); }).bounds(x + 108, y, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset panel size"), b -> { Config.dashboardScale = 1; Config.save(); }).bounds(x, y + 30, 150, 22).build());
+        } else if (tab == Tab.BOARD) {
+            addRenderableWidget(Button.builder(Component.literal("Move panel"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.PANEL))).bounds(x, y, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset panel position"), b -> { Config.dashboardX = 0; Config.dashboardY = 0; Config.save(); }).bounds(x, y + 30, 160, 22).build());
+        } else if (tab == Tab.LOOK) {
+            addRenderableWidget(Button.builder(Component.literal("Move arena"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA))).bounds(x, y, 130, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(.5, Config.arenaScale - .05); Config.save(); }).bounds(x, y + 30, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + .05); Config.save(); }).bounds(x + 108, y + 30, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Reset arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.arenaScale = 1; Config.save(); }).bounds(x, y + 60, 130, 22).build());
+        }
 
-		int gridTop = top + 108;
-		for (int i = 0; i < Games.ALL.size(); i++) {
-			final int idx = i;
-			int gx = left + (i % COLS) * (BTN_W + 5), gy = gridTop + (i / COLS) * ROW;
-			this.addRenderableWidget(Button.builder(Component.literal((i + 1) + ". " + Games.nameOf(i)), b -> {
-				Config.game = idx;
-				Config.save();
-			}).bounds(gx, gy, BTN_W, BTN_H).build());
-		}
+        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
+            .bounds(left + PANEL_W - 66, top + 8, 54, 18).build());
+    }
 
-		int by = top + 252;
-		startBtn = Button.builder(Component.literal("Start giveaway"), b -> {
-			saveFields();
-			if (Session.I.start(Config.game, Config.prize, Config.minutesValue())) {
-				if (!TwitchChat.isRunning()) Session.I.notice = "Not connected to Twitch - only test viewers can join";
-			}
-		}).bounds(left, by, BTN_W, BTN_H).build();
-		this.addRenderableWidget(startBtn);
+    private void switchTab(Tab next) {
+        saveFields();
+        tab = next;
+        clearWidgets();
+        init();
+    }
 
-		nowBtn = Button.builder(Component.literal("Start game now"), b -> Session.I.startGameNow())
-			.bounds(left + BTN_W + 5, by, BTN_W, BTN_H).build();
-		this.addRenderableWidget(nowBtn);
+    private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
+    private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
 
-		cancelBtn = Button.builder(Component.literal("Cancel"), b -> Session.I.cancel())
-			.bounds(left + 2 * (BTN_W + 5), by, BTN_W, BTN_H).build();
-		this.addRenderableWidget(cancelBtn);
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return super.mouseClicked(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()), doubleClick);
+    }
+    @Override public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        return super.mouseDragged(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()), dragX / Config.dashboardScale, dragY / Config.dashboardScale);
+    }
+    @Override public boolean mouseReleased(MouseButtonEvent event) {
+        return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
+    }
 
-		testBtn = Button.builder(Component.literal("+5 test viewers"), b -> Session.I.addTestViewers(5))
-			.bounds(left, by + 24, BTN_W, BTN_H).build();
-		this.addRenderableWidget(testBtn);
+    private void saveFields() {
+        if (channelBox != null) Config.channel = channelBox.getValue().trim();
+        if (prizeBox != null) Config.prize = prizeBox.getValue().trim();
+        if (minutesBox != null) Config.minutes = minutesBox.getValue().trim();
+        Config.save();
+    }
 
-		this.addRenderableWidget(Button.builder(Component.literal("Close"), b -> this.onClose())
-			.bounds(left + 2 * (BTN_W + 5), by + 24, BTN_W, BTN_H).build());
+    @Override public void onClose() { saveFields(); super.onClose(); }
 
-		smallerBtn = Button.builder(Component.literal("− 5% smaller"), b -> {
-			Config.hudScale = Math.max(0.35, Math.round((Config.hudScale - 0.05) * 20.0) / 20.0);
-			Config.save();
-		}).bounds(left, by + 48, BTN_W, BTN_H).build();
-		this.addRenderableWidget(smallerBtn);
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        Session s = Session.I;
+        boolean running = TwitchChat.isRunning();
+        if (connectBtn != null) connectBtn.active = !running;
+        if (disconnectBtn != null) disconnectBtn.active = running;
+        if (startBtn != null) startBtn.active = s.phase == Session.Phase.IDLE;
+        if (nowBtn != null) nowBtn.active = s.phase == Session.Phase.JOINING;
+        if (cancelBtn != null) cancelBtn.active = s.phase != Session.Phase.IDLE;
+        if (testBtn != null) testBtn.active = s.phase == Session.Phase.JOINING;
 
-		biggerBtn = Button.builder(Component.literal("+ 5% bigger"), b -> {
-			Config.hudScale = Math.min(2.0, Math.round((Config.hudScale + 0.05) * 20.0) / 20.0);
-			Config.save();
-		}).bounds(left + BTN_W + 5, by + 48, BTN_W, BTN_H).build();
-		this.addRenderableWidget(biggerBtn);
-		this.addRenderableWidget(Button.builder(Component.literal("Panel −"), b -> { Config.dashboardScale = Math.max(0.7, Config.dashboardScale - 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 48, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Panel +"), b -> { Config.dashboardScale = Math.min(1.3, Config.dashboardScale + 0.05); Config.save(); }).bounds(left, by + 72, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(0.5, Config.arenaScale - 0.05); Config.save(); }).bounds(left + BTN_W + 5, by + 72, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + 0.05); Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 72, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move HUD"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.HUD)))
-			.bounds(left, by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move Panel"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.PANEL)))
-			.bounds(left + BTN_W + 5, by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Move Arena"), b -> this.minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA)))
-			.bounds(left + 2 * (BTN_W + 5), by + 96, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Reset HUD"), b -> { Config.hudX = -1; Config.hudY = 8; Config.save(); }).bounds(left, by + 120, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Reset Panel"), b -> { Config.dashboardX = 0; Config.dashboardY = 0; Config.save(); }).bounds(left + BTN_W + 5, by + 120, BTN_W, BTN_H).build());
-		this.addRenderableWidget(Button.builder(Component.literal("Reset Arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.save(); }).bounds(left + 2 * (BTN_W + 5), by + 120, BTN_W, BTN_H).build());
-	}
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(left, top);
+        pose.scale((float) Config.dashboardScale, (float) Config.dashboardScale);
+        pose.translate(-left, -top);
 
+        graphics.fill(left - 2, top - 2, left + PANEL_W + 2, top + PANEL_H + 2, 0xCC080611);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF20D0A18);
+        graphics.fill(left, top, left + PANEL_W, top + 3, 0xFFB46BFF);
+        graphics.fill(left, top, left + 2, top + PANEL_H, 0xFF7653A5);
+        graphics.outline(left, top, PANEL_W, PANEL_H, 0xFF7653A5);
+        graphics.text(font, "TECHOISNTDEAD'S GIVEAWAYS", left + 12, top + 10, 0xFFB98CFF, true);
+        graphics.text(font, "Close", left + PANEL_W - 58, top + 13, 0xFFE8D9FF, false);
+        graphics.fill(left + 8, top + 58, left + PANEL_W - 8, top + 59, 0xFF49335F);
 
-	private double unscaleX(double x) { return left + (x - left) / Config.dashboardScale; }
-	private double unscaleY(double y) { return top + (y - top) / Config.dashboardScale; }
+        super.extractRenderState(graphics, (int) unscaleX(mouseX), (int) unscaleY(mouseY), delta);
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		return super.mouseClicked(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()), doubleClick);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-		return super.mouseDragged(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()),
-			dragX / Config.dashboardScale, dragY / Config.dashboardScale);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent event) {
-		return super.mouseReleased(new MouseButtonEvent(unscaleX(event.x()), unscaleY(event.y()), event.buttonInfo()));
-	}
-
-	private void saveFields() {
-		Config.channel = channelBox.getValue().trim();
-		Config.prize = prizeBox.getValue().trim();
-		Config.minutes = minutesBox.getValue().trim();
-		Config.save();
-	}
-
-	@Override
-	public void onClose() {
-		saveFields();
-		super.onClose();
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		Session s = Session.I;
-		boolean running = TwitchChat.isRunning();
-		boolean idle = s.phase == Session.Phase.IDLE;
-		boolean joining = s.phase == Session.Phase.JOINING;
-		connectBtn.active = !running;
-		disconnectBtn.active = running;
-		startBtn.active = idle;
-		nowBtn.active = joining;
-		cancelBtn.active = !idle;
-		testBtn.active = joining;
-
-		var pose = graphics.pose();
-		pose.pushMatrix(); pose.translate(left, top); pose.scale((float) Config.dashboardScale, (float) Config.dashboardScale); pose.translate(-left, -top);
-		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top + 406, 0xE9100D1B);
-		graphics.fill(left - 10, top - 8, left + PANEL_W + 10, top - 5, 0xFFB46BFF);
-		graphics.outline(left - 10, top - 8, PANEL_W + 20, 414, 0xFF7653A5);
-
-		super.extractRenderState(graphics, (int) unscaleX(mouseX), (int) unscaleY(mouseY), delta);
-
-		graphics.text(this.font, "✦ TWITCH GIVEAWAY DASHBOARD", left, top, 0xFFCC9BFF, true);
-		graphics.text(this.font, "Your Twitch channel (read-only, no login needed)", left, top + 13, 0xFFAAAAAA, true);
-		int statusColor = TwitchChat.status().startsWith("Connected") ? 0xFF55FF55 : 0xFFFFAA55;
-		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), TwitchChat.status(), PANEL_W), left, top + 46, statusColor, true);
-		graphics.text(this.font, "Prize", left, top + 59, 0xFFAAAAAA, true);
-		graphics.text(this.font, "Join time (minutes)", left + 230, top + 59, 0xFFAAAAAA, true);
-		graphics.text(this.font, "Pick a game (viewers type !join in your chat)", left, top + 96, 0xFFAAAAAA, true);
-
-		int gridTop = top + 108;
-		int gx = left + (Config.game % COLS) * (BTN_W + 5), gy = gridTop + (Config.game / COLS) * ROW;
-		graphics.outline(gx - 1, gy - 1, BTN_W + 2, BTN_H + 2, 0xFFCC9BFF);
-
-		String desc = Games.create(Config.game).desc;
-		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), desc, PANEL_W), left, top + 222, 0xFFFFFFFF, true);
-
-		String info = switch (s.phase) {
-			case IDLE -> s.notice.isEmpty() ? "Ready." : s.notice;
-			case JOINING -> "Waiting list open: " + s.joined() + " joined, starts in " + G.clock(s.msLeft()) + (s.notice.isEmpty() ? "" : "  |  " + s.notice);
-			case PLAYING -> "Game running...";
-			case WINNER -> "Winner: " + s.winnerName;
-		};
-		graphics.text(this.font, G.cut(new McCanvas(graphics, this.font), info, PANEL_W), left, top + 236, 0xFF55FFFF, true);
-		pose.popMatrix();
-	}
+        int x = left + 12, y = top + 82;
+        int muted = 0xFFBEB4CE, accent = 0xFFB98CFF, bright = 0xFFE8D9FF;
+        if (tab == Tab.GIVEAWAY) {
+            graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
+            graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
+            graphics.text(font, "GAME MODE", x, y + 47, muted, false);
+            graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 190), x + 36, y + 60, bright, true);
+            graphics.text(font, "ENTRY TIME", x + 220, y + 47, muted, false);
+            graphics.text(font, Config.minutes + " min", x + 220, y + 60, accent, true);
+            graphics.text(font, "PRIZE", x, y + 83, muted, false);
+            graphics.text(font, "JOIN COMMAND", x + 220, y + 83, muted, false);
+            graphics.text(font, "!join YourIGN", x + 220, y + 103, accent, true);
+            graphics.text(font, s.joined() + " joined  •  " + (s.phase == Session.Phase.JOINING ? G.clock(s.msLeft()) + " left" : "Ready"), x, y + 128, 0xFF75E6B3, true);
+            String state = switch (s.phase) { case IDLE -> "Ready to start"; case JOINING -> "Entries are open"; case PLAYING -> "Game running"; case WINNER -> "Winner: " + s.winnerName; };
+            graphics.text(font, G.cut(new McCanvas(graphics, font), state, PANEL_W - 24), x, y + 150, bright, false);
+            graphics.text(font, "Tip: viewers enter with !join TheirMinecraftIGN", x, top + 236, muted, false);
+        } else if (tab == Tab.CHATS) {
+            graphics.text(font, "TWITCH CHAT CONNECTION", x, y - 22, accent, true);
+            graphics.text(font, "Connect to the channel whose chat will control entries.", x, y + 32, muted, false);
+            graphics.text(font, "Connection: " + TwitchChat.status(), x, y + 78, running ? 0xFF75E6B3 : muted, true);
+            graphics.text(font, "Only chat messages are read; the mod does not send messages.", x, y + 104, muted, false);
+        } else if (tab == Tab.GAME) {
+            graphics.text(font, "CHOOSE A GIVEAWAY GAME", x, y - 22, accent, true);
+            graphics.text(font, "Selected: " + Games.nameOf(Config.game), x, y + 145, bright, true);
+            graphics.text(font, "Choose a game above, then return to Giveaway.", x, y + 168, muted, false);
+        } else if (tab == Tab.HUD) {
+            graphics.text(font, "HUD POSITION & SIZE", x, y - 22, accent, true);
+            graphics.text(font, "Scale: " + Math.round(Config.hudScale * 100) + "%", x, y + 96, bright, true);
+        } else if (tab == Tab.STYLE) {
+            graphics.text(font, "DASHBOARD SIZE", x, y - 22, accent, true);
+            graphics.text(font, "Panel scale: " + Math.round(Config.dashboardScale * 100) + "%", x, y + 64, bright, true);
+        } else if (tab == Tab.BOARD) {
+            graphics.text(font, "PANEL POSITION", x, y - 22, accent, true);
+            graphics.text(font, "Drag the panel using the move panel screen.", x, y + 64, muted, false);
+        } else if (tab == Tab.LOOK) {
+            graphics.text(font, "ARENA DISPLAY", x, y - 22, accent, true);
+            graphics.text(font, "Arena scale: " + Math.round(Config.arenaScale * 100) + "%", x, y + 96, bright, true);
+        }
+        pose.popMatrix();
+    }
 }
