@@ -4,11 +4,12 @@ plugins {
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	// Use Google's mirror of Maven Central to avoid transient 429 rate limits
+	// from repo.maven.apache.org in hosted CI environments.
+	maven {
+		url = "https://maven-central.storage-download.googleapis.com/maven2/"
+	}
+	// Loom adds the essential Minecraft and Fabric repositories automatically.
 }
 
 loom {
@@ -59,7 +60,7 @@ jar {
 	inputs.property "projectName", projectName
 
 	from("LICENSE") {
-		rename { "${it}_$projectName"}
+		rename { "${it}_${projectName}"}
 	}
 }
 
@@ -74,7 +75,7 @@ publishing {
 	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
 	repositories {
 		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
+		// Notice: This block does NOT have the same function as the top-level block.
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
 	}
