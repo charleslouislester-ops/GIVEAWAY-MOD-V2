@@ -145,7 +145,7 @@ public final class LayoutPositionScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        boolean shift = Screen.hasShiftDown();
+        boolean shift = (event.modifiers() & 1) != 0;
         if (shift && (key == 265 || key == 264)) {
             double amount = key == 265 ? 0.05 : -0.05;
             if (target == Target.HUD) Config.hudScale = (float)Math.max(0.35, Math.min(2.0, Config.hudScale + amount));
