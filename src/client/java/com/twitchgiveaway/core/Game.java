@@ -27,6 +27,8 @@ public abstract class Game {
 	protected int winnerIndex = -1;
 	protected final ArrayDeque<String> feed = new ArrayDeque<>();
 	private double acc;
+	private int winnerFocusX = -1, winnerFocusY = -1;
+	private long finishedAtMs;
 
 	protected Game(String name, String desc) {
 		this.name = name;
@@ -48,6 +50,8 @@ public abstract class Game {
 		done = false;
 		winner = null;
 		winnerIndex = -1;
+		winnerFocusX = winnerFocusY = -1;
+		finishedAtMs = 0;
 		feed.clear();
 		if (n == 0) return;
 		init();
@@ -101,12 +105,22 @@ public abstract class Game {
 		c.fill(sweepX, ry + 3, Math.min(rx + rw - 4, sweepX + 2), ry + ah - 2, 0x183D9CFF);
 		c.fill(rx + 2, ry + 2, rx + rw - 2, ry + 3, 0x887B55A5);
 		c.fill(rx + 2, ry + ah - 2, rx + rw - 2, ry + ah - 1, 0x553F91B5);
+		int dx, dy, dw, dh;
 		if (square()) {
 			int side = Math.min(rw - 8, ah - 4);
-			draw(c, rx + (rw - side) / 2, ry + (ah - side) / 2, side, side);
+			dx = rx + (rw - side) / 2; dy = ry + (ah - side) / 2; dw = side; dh = side;
 		} else {
-			draw(c, rx + 4, ry + 3, rw - 8, ah - 5);
+			dx = rx + 4; dy = ry + 3; dw = rw - 8; dh = ah - 5;
 		}
+		boolean cameraZoom = done && winnerFocusX >= 0 && winnerFocusY >= 0;
+		if (cameraZoom) {
+			double progress = G.clamp((System.currentTimeMillis() - finishedAtMs) / 4200.0, 0, 1);
+			double eased = 1.0 - Math.pow(1.0 - progress, 3.2);
+			float zoom = (float) (1.0 + 2.0 * eased);
+			c.pushCamera(zoom, winnerFocusX, winnerFocusY, dx + dw / 2f, dy + dh / 2f);
+		}
+		draw(c, dx, dy, dw, dh);
+		if (cameraZoom) c.popCamera();
 		int fy = ry + ah + 3;
 		c.fill(rx + 4, fy - 1, rx + rw - 4, fy, 0xFF59436F);
 		int i = 0, total = feed.size();
@@ -140,6 +154,7 @@ public abstract class Game {
 		done = true;
 		winnerIndex = i;
 		winner = names[i];
+		finishedAtMs = System.currentTimeMillis();
 		GameAudio.winner();
 		say("WINNER: " + winner);
 	}
@@ -166,6 +181,7 @@ public abstract class Game {
 
 	protected final void dot(Canvas c, int cx, int cy, int s, int color, int playerIndex) {
 		int h = s / 2;
+		if (playerIndex == winnerIndex && playerIndex >= 0) { winnerFocusX = cx; winnerFocusY = cy; }
 		double pulse = 0.5 + 0.5 * Math.sin(t * 5.0 + cx * 0.013 + cy * 0.017);
 		c.fill(cx - h - 4, cy - h - 4, cx - h + s + 4, cy - h + s + 4, G.alpha(color, 0.10 + pulse * 0.08));
 		c.fill(cx - h - 2, cy - h - 2, cx - h + s + 2, cy - h + s + 2, G.alpha(color, 0.22 + pulse * 0.12));
