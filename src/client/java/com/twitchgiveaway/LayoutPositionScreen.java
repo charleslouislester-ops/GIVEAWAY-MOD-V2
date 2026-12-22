@@ -5,6 +5,8 @@ import com.twitchgiveaway.core.Session;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 
 /** Focused positioning editor: only the selected element is shown while dragging. */
@@ -37,12 +39,12 @@ public final class LayoutPositionScreen extends Screen {
         g.fill(0, 0, sw, sh, 0xB8000000);
         g.fill(0, 0, sw, 3, 0xFFB46BFF);
         g.text(this.font, "POSITION " + target.name(), sw / 2 - 62, 18, 0xFFFFD76A, true);
-        g.text(this.font, target == Target.PANEL ? "Click and drag anywhere to move the panel." : "Only this element is shown. Drag it to reposition.", sw / 2 - 145, 36, 0xFFE5DDF0, false);
+        g.text(this.font, "Drag or use arrow keys to move. SHIFT + UP/DOWN changes size.", sw / 2 - 178, 36, 0xFFE5DDF0, false);
         if (target == Target.PANEL) drawPanel(g, 0xF2100D1B, 0xFFB46BFF);
         else if (target == Target.ARENA) drawArena(g, 0xF20C0A16, 0xFFB46BFF);
         else drawHud(g, 0xF2100D1B, 0xFFB46BFF);
         g.text(this.font, "PANEL " + Math.round(Config.dashboardScale * 100) + "%   •   ARENA " + Math.round(Config.arenaScale * 100) + "%   •   HUD " + Math.round(Config.hudScale * 100) + "%", 12, sh - 30, 0xFFCCCCCC, false);
-        g.text(this.font, "ESC  •  SAVE AND RETURN TO DASHBOARD", 12, sh - 17, 0xFFFFD76A, false);
+        g.text(this.font, "ARROWS: MOVE   •   SHIFT + UP/DOWN: RESIZE   •   ESC: SAVE", 12, sh - 17, 0xFFFFD76A, false);
     }
 
     private void drawPanel(GuiGraphicsExtractor g, int fill, int edge) {
