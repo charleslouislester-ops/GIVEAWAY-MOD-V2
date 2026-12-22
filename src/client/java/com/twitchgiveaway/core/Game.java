@@ -128,6 +128,7 @@ public abstract class Game {
 		if (done || !alive[i] || aliveCount <= 1) return;
 		alive[i] = false;
 		aliveCount--;
+		GameAudio.elimination();
 		if (why != null) say(why);
 		if (aliveCount == 1) {
 			for (int k = 0; k < n; k++) if (alive[k]) { finish(k); break; }
@@ -139,6 +140,7 @@ public abstract class Game {
 		done = true;
 		winnerIndex = i;
 		winner = names[i];
+		GameAudio.winner();
 		say("WINNER: " + winner);
 	}
 
