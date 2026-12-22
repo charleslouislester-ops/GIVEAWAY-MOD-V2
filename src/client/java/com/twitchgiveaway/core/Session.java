@@ -26,6 +26,7 @@ public final class Session {
 	public long joinEndMs;
 	public long joinStartMs;
 	public long winnerStartMs;
+	public long endFlashUntilMs;
 	public Game game;
 	public String winnerName, winnerLogin;
 	public String popupName;
@@ -74,6 +75,7 @@ public final class Session {
 			phase = Phase.IDLE;
 			return;
 		}
+		endFlashUntilMs = System.currentTimeMillis() + 1_000;
 		game = Games.create(gameIndex);
 		game.start(new ArrayList<>(byLogin.values()));
 		phase = Phase.PLAYING;
