@@ -4,6 +4,7 @@ import com.twitchgiveaway.core.Config;
 import com.twitchgiveaway.core.Session;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,30 @@ public final class LayoutPositionScreen extends Screen {
     private final Target target;
     private boolean dragging;
     private double grabX, grabY;
+
+    @Override
+    protected void init() {
+        int cx = this.width / 2;
+        int by = this.height - 108;
+        addRenderableWidget(Button.builder(Component.literal("↑"), b -> moveBy(0, -8)).bounds(cx - 13, by - 24, 26, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("←"), b -> moveBy(-8, 0)).bounds(cx - 41, by, 26, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("↓"), b -> moveBy(0, 8)).bounds(cx - 13, by, 26, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("→"), b -> moveBy(8, 0)).bounds(cx + 15, by, 26, 22).build());
+    }
+
+    private void moveBy(int dx, int dy) {
+        if (target == Target.HUD) {
+            Config.hudX = Math.max(0, Math.min(this.width - 188, hudLeft() + dx));
+            Config.hudY = Math.max(0, Math.min(this.height - 74, Config.hudY + dy));
+        } else if (target == Target.ARENA) {
+            Config.arenaX = Math.max(0, Math.min(this.width - arenaWidth(), arenaLeft() + dx));
+            Config.arenaY = Math.max(0, Math.min(this.height - arenaHeight(), arenaTop() + dy));
+        } else {
+            Config.dashboardX += dx;
+            Config.dashboardY += dy;
+        }
+        Config.save();
+    }
 
     public LayoutPositionScreen(Target target) {
         super(Component.literal("Position " + target.name()));
@@ -43,7 +68,8 @@ public final class LayoutPositionScreen extends Screen {
         else if (target == Target.ARENA) drawArena(g, 0xF20C0A16, 0xFFB46BFF);
         else drawHud(g, 0xF2100D1B, 0xFFB46BFF);
         g.text(this.font, "PANEL " + Math.round(Config.dashboardScale * 100) + "%   •   ARENA " + Math.round(Config.arenaScale * 100) + "%   •   HUD " + Math.round(Config.hudScale * 100) + "%", 12, sh - 30, 0xFFCCCCCC, false);
-        g.text(this.font, "ARROWS: MOVE   •   SHIFT + UP/DOWN: RESIZE   •   ESC: SAVE", 12, sh - 17, 0xFFFFD76A, false);
+        g.text(this.font, "USE THE ON-SCREEN ARROWS OR KEYBOARD ARROWS  •  SHIFT + UP/DOWN: RESIZE", 12, sh - 17, 0xFFFFD76A, false);
+        super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
     private void drawPanel(GuiGraphicsExtractor g, int fill, int edge) {
@@ -159,7 +185,7 @@ public final class LayoutPositionScreen extends Screen {
         if (shift) { dx *= 2; dy *= 2; }
         if (dx != 0 || dy != 0) {
             if (target == Target.HUD) {
-                Config.hudX = Math.max(0, Math.min(this.width - 188, Config.hudX + dx));
+                Config.hudX = Math.max(0, Math.min(this.width - 188, hudLeft() + dx));
                 Config.hudY = Math.max(0, Math.min(this.height - 74, Config.hudY + dy));
             } else if (target == Target.ARENA) {
                 Config.arenaX = Math.max(0, Math.min(this.width - arenaWidth(), arenaLeft() + dx));
