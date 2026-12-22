@@ -29,7 +29,7 @@ public final class Session {
 	public long endFlashUntilMs;
 	public Game game;
 	public String winnerName, winnerLogin;
-	public String popupName;
+	public String popupName;\n\tpublic int duplicatesBlocked;\n\tpublic int totalWinners;\n\tpublic String lastWinnerName = "None yet";
 	public long popupUntil;
 	public Consumer<String> localMessage = s -> {};
 
@@ -56,7 +56,7 @@ public final class Session {
 
 	public boolean start(int gameIdx, String prizeText, double minutes) {
 		if (phase != Phase.IDLE) { notice = "A giveaway is already running"; return false; }
-		byLogin.clear(); loginOfName.clear(); usedNames.clear(); testCounter = 0;
+		byLogin.clear(); loginOfName.clear(); usedNames.clear(); testCounter = 0; duplicatesBlocked = 0;
 		gameIndex = gameIdx;
 		prize = prizeText == null ? "" : prizeText.trim();
 		joinStartMs = System.currentTimeMillis();
@@ -115,7 +115,7 @@ public final class Session {
 		if (phase != Phase.JOINING || System.currentTimeMillis() >= joinEndMs || text == null) return;
 		String[] parts = text.trim().split("\\s+");
 		if (parts.length == 0 || !parts[0].equalsIgnoreCase("!join")) return;
-		if (byLogin.containsKey(login)) return;
+		if (byLogin.containsKey(login)) { duplicatesBlocked++; return; }
 		// The giveaway list displays the Minecraft IGN supplied after !join.
 		if (parts.length < 2) {
 			localMessage.accept("To enter, type !join YourMinecraftIGN in Twitch chat.");
