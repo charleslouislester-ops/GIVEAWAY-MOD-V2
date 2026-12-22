@@ -28,8 +28,8 @@ public class DashboardScreen extends Screen {
 
     @Override
     protected void init() {
-        left = Math.max(4, (width - PANEL_W) / 2 + Config.dashboardX);
-        top = Math.max(4, (height - PANEL_H) / 2 + Config.dashboardY);
+        left = (width - PANEL_W) / 2 + Config.dashboardX;
+        top = (height - PANEL_H) / 2 + Config.dashboardY;
         int x = left + 12, y = top + 82;
 
         // Tabs stay visible on every page.
@@ -44,7 +44,7 @@ public class DashboardScreen extends Screen {
             tx += tw + 4;
         }
 
-        if (tab == Tab.GIVEAWAY || tab == Tab.CHATS) {
+        if (tab == Tab.CHATS) {
             channelBox = new EditBox(font, x, y, 188, 19, Component.literal("Twitch channel"));
             channelBox.setMaxLength(40); channelBox.setValue(Config.channel); addRenderableWidget(channelBox);
             connectBtn = Button.builder(Component.literal("Connect"), b -> { saveFields(); TwitchChat.connect(channelBox.getValue()); })
@@ -54,7 +54,7 @@ public class DashboardScreen extends Screen {
         }
 
         if (tab == Tab.GIVEAWAY) {
-            titleBox = new EditBox(font, x, y + 130, 208, 19, Component.literal("Giveaway title"));
+            titleBox = new EditBox(font, x + 216, y + 100, 208, 19, Component.literal("Giveaway title"));
             titleBox.setMaxLength(48); titleBox.setValue(Config.giveawayTitle); addRenderableWidget(titleBox);
             prizeBox = new EditBox(font, x, y + 100, 208, 19, Component.literal("Prize"));
             prizeBox.setMaxLength(60); prizeBox.setValue(Config.prize); addRenderableWidget(prizeBox);
@@ -212,19 +212,18 @@ public class DashboardScreen extends Screen {
         int muted = Config.dashMuted, accent = Config.dashAccent, bright = Config.dashText;
         if (tab == Tab.GIVEAWAY) {
             graphics.text(font, "LIVE CHATS", x, y - 22, accent, true);
-            graphics.text(font, TwitchChat.status(), x, y + 24, running ? 0xFF75E6B3 : muted, false);
+            graphics.text(font, running ? "Connected" : "Not connected", x, y + 24, running ? 0xFF75E6B3 : muted, false);
             graphics.text(font, "GAME MODE", x, y + 47, muted, false);
             graphics.text(font, G.cut(new McCanvas(graphics, font), Games.nameOf(Config.game), 138), x + 34, y + 60, bright, true);
             graphics.text(font, "ENTRY TIME", x + 220, y + 47, muted, false);
             graphics.text(font, Config.minutes + " min", x + 220, y + 60, accent, true);
             graphics.text(font, "PRIZE", x, y + 83, muted, false);
-            graphics.text(font, "GIVEAWAY TITLE", x, y + 119, muted, false);
-            graphics.text(font, "JOIN COMMAND", x + 220, y + 83, muted, false);
-            graphics.text(font, "!join YourIGN", x + 220, y + 103, accent, true);
+            graphics.text(font, "GIVEAWAY TITLE", x + 216, y + 83, muted, false);
+            graphics.text(font, "JOIN: !join YourIGN", x + 220, y + 119, accent, true);
             graphics.text(font, s.joined() + " joined  •  " + (s.phase == Session.Phase.JOINING ? G.clock(s.msLeft()) + " left" : "Ready"), x, y + 128, 0xFF75E6B3, true);
             String state = switch (s.phase) { case IDLE -> "Ready to start"; case JOINING -> "Entries are open"; case PLAYING -> "Game running"; case WINNER -> "Winner: " + s.winnerName; };
             graphics.text(font, G.cut(new McCanvas(graphics, font), state, PANEL_W - 24), x, y + 145, bright, false);
-            graphics.text(font, "Tip: viewers enter with !join TheirMinecraftIGN", x, top + 248, muted, false);
+            graphics.text(font, "Viewers enter with !join TheirMinecraftIGN", x, top + 248, muted, false);
         } else if (tab == Tab.CHATS) {
             graphics.text(font, "TWITCH CHAT CONNECTION", x, y - 22, accent, true);
             graphics.text(font, "Connect to the channel whose chat will control entries.", x, y + 32, muted, false);
