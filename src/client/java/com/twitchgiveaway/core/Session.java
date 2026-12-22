@@ -114,8 +114,17 @@ public final class Session {
 		String[] parts = text.trim().split("\\s+");
 		if (parts.length == 0 || !parts[0].equalsIgnoreCase("!join")) return;
 		if (byLogin.containsKey(login)) return;
-		String typed = parts.length > 1 ? sanitize(parts[1]) : "";
-		addEntry(login, typed.isEmpty() ? sanitize(display).isEmpty() ? login : sanitize(display) : typed);
+		// The giveaway list displays the Minecraft IGN supplied after !join.
+		if (parts.length < 2) {
+			localMessage.accept("To enter, type !join YourMinecraftIGN in Twitch chat.");
+			return;
+		}
+		String minecraftIgn = sanitize(parts[1]);
+		if (minecraftIgn.isEmpty()) {
+			localMessage.accept("Please include your Minecraft IGN: !join YourMinecraftIGN");
+			return;
+		}
+		addEntry(login, minecraftIgn);
 	}
 
 	private void addEntry(String login, String wanted) {
