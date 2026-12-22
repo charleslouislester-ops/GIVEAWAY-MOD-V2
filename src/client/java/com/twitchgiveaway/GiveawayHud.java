@@ -58,37 +58,80 @@ public final class GiveawayHud {
 
 	// ---- top-right widget ----
 	private static int drawWidget(Canvas c, Session s, int sw, int sh) {
-		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX)), y = Math.max(0, Math.min( sh - 90, Config.hudY)), pad = 7;
-		List<Line> lines = new ArrayList<>();
-		String prize = s.prize.isEmpty() ? "" : G.cut(c, s.prize, w - 2 * pad - 52);
-		lines.add(new Line(s.prize.isEmpty() ? "✦ TWITCH GIVEAWAY" : "✦ " + prize, 0xFFCC9BFF));
-		lines.add(new Line("GAME  " + s.gameName(), 0xFFE8D9FF));
-		switch (s.phase) {
-			case JOINING -> {
-				long left = s.msLeft();
-				lines.add(new Line("ENTRIES CLOSE  " + G.clock(left), left < 10_000 ? 0xFFFF7777 : 0xFF72E6B2));
-				lines.add(new Line("Type !join in Twitch chat", 0xFFBEB4CE));
-				lines.add(new Line("VIEWERS JOINED  " + s.joined(), 0xFF72DFFF));
-			}
-			case PLAYING -> {
-				lines.add(new Line("Players: " + s.game.status(), 0xFF55FFFF));
-				lines.add(new Line("● ENTRIES CLOSED", 0xFFFFB76B));
-			}
-			case WINNER -> lines.add(new Line("WINNER: " + G.cut(c, String.valueOf(s.winnerName), w - 2 * pad - 60), 0xFF55FF55));
-			default -> {}
-		}
-		int h = pad * 2 + lines.size() * 12 + 2;
-		c.fill(x, y, x + w, y + h, 0xE9100D1B);
+		int w = 252;
+		int x = Config.hudX < 0 ? sw - w - 8 : Math.max(0, Math.min(sw - w, Config.hudX));
+		int y = Math.max(0, Math.min(sh - 90, Config.hudY));
+		int pad = 8;
+		List<String> entrants = s.entrants();
+		int visible = Math.min(8, entrants.size());
+		int headerH = 19, topH = 53, rowH = 16;
+		int listH = Math.max(visible, 1) * rowH;
+		int h = headerH + topH + 29 + listH + 15 + 8;
+
+		c.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0x553D236B);
+		c.fill(x, y, x + w, y + h, 0xE90D0A18);
 		c.fill(x, y, x + w, y + 2, 0xFFB46BFF);
+		c.fill(x, y, x + 2, y + h, 0xFF7653A5);
 		c.outline(x, y, w, h, 0xFF7653A5);
-		int ty = y + pad;
-		for (Line l : lines) {
-			c.text(G.cut(c, l.text(), w - 2 * pad), x + pad, ty, l.color());
-			ty += 12;
+
+		c.fill(x + 2, y + 2, x + w - 2, y + headerH, 0xF51B1428);
+		c.text("GIVEAWAY", x + pad, y + 7, 0xFFE8D9FF);
+		String mode = G.cut(c, s.gameName(), 94);
+		c.text(mode, x + (w - c.textWidth(mode)) / 2, y + 7, 0xFFFFFFFF);
+		String state = s.phase == Session.Phase.JOINING ? "LIVE" : s.phase == Session.Phase.PLAYING ? "PLAYING" : "WINNER";
+		c.text(state, x + w - pad - c.textWidth(state), y + 7,
+			s.phase == Session.Phase.JOINING ? 0xFF79E6B4 : 0xFFFFD76A);
+
+		int contentY = y + headerH + 5;
+		long left = s.msLeft();
+		String clock = s.phase == Session.Phase.JOINING ? G.clock(left) : s.phase == Session.Phase.PLAYING ? "LIVE" : "DONE";
+		c.textScaled(clock, x + pad, contentY + 1, left < 10_000 && s.phase == Session.Phase.JOINING ? 0xFFFF8585 : 0xFFFFFFFF, 2.15f);
+		c.text("Type in chat:", x + 112, contentY + 4, 0xFFD8CBEA);
+		c.text("!join", x + 112, contentY + 17, 0xFFB98CFF);
+		c.text(s.phase == Session.Phase.JOINING ? "to enter the giveaway" : "entries are closed", x + 112, contentY + 29, 0xFF9E91B4);
+
+		int prizeY = contentY + topH - 2;
+		String prize = s.prize.isEmpty() ? "Prize: Not set" : "Prize: " + G.cut(c, s.prize, 174);
+		c.text(prize, x + pad, prizeY, 0xFFE8D9FF);
+		int barX = x + pad, barY = prizeY + 13, barW = w - pad * 2;
+		c.fill(barX, barY, barX + barW, barY + 5, 0xFF30263E);
+		int fillW = (int) Math.round(barW * s.joinProgress());
+		if (fillW > 0) c.fill(barX, barY, barX + fillW, barY + 5, 0xFFB46BFF);
+		c.fill(barX + Math.max(0, fillW - 1), barY - 1, barX + fillW + 1, barY + 6, 0xFFE8D9FF);
+
+		int listY = barY + 11;
+		c.fill(x + 3, listY - 3, x + w - 3, listY + listH + 2, 0x55231B31);
+		if (entrants.isEmpty()) {
+			c.text("Waiting for viewers to join...", x + pad, listY + 3, 0xFFBEB4CE);
+		} else {
+			int chance = Math.max(1, (int) Math.round(100.0 / entrants.size()));
+			for (int i = 0; i < visible; i++) {
+				int rowY = listY + i * rowH;
+				if ((i & 1) == 1) c.fill(x + 4, rowY, x + w - 4, rowY + rowH, 0x332E2440);
+				drawEntryHead(c, entrants.get(i), x + pad, rowY + 3);
+				c.text(G.cut(c, entrants.get(i), 174), x + pad + 13, rowY + 4, 0xFFF0EAF8);
+				String odds = chance + "%";
+				c.text(odds, x + w - pad - c.textWidth(odds), rowY + 4, 0xFFBEB4CE);
+			}
 		}
+		int footerY = listY + listH + 4;
+		String footer = entrants.size() > visible
+			? "+" + (entrants.size() - visible) + " more  •  " + entrants.size() + " joined"
+			: entrants.size() + " joined";
+		c.text(footer, x + w - pad - c.textWidth(footer), footerY, 0xFF9E91B4);
 		return y + h;
 	}
 
+	private static void drawEntryHead(Canvas c, String name, int x, int y) {
+		int base = G.colorFor(name);
+		int dark = (base & 0xFF000000) | ((((base >> 16) & 0xFF) / 2) << 16)
+			| ((((base >> 8) & 0xFF) / 2) << 8) | ((base & 0xFF) / 2);
+		c.fill(x, y, x + 8, y + 8, dark);
+		c.fill(x + 1, y + 1, x + 7, y + 6, base);
+		c.fill(x + 2, y + 3, x + 3, y + 4, 0xFF211A2B);
+		c.fill(x + 5, y + 3, x + 6, y + 4, 0xFF211A2B);
+		c.fill(x + 3, y + 6, x + 5, y + 7, 0xFF211A2B);
+	}
 	// ---- "NAME joined" pop-up under the widget; a new join simply replaces the old one ----
 	private static void drawJoinPopup(Canvas c, Session s, int sw, int widgetBottom) {
 		if (s.popupName == null) return;
