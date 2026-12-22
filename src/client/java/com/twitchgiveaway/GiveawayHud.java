@@ -59,7 +59,7 @@ public final class GiveawayHud {
 	// ---- top-right widget ----
 	private static int drawWidget(Canvas c, Session s, int sw, int sh) {
 		int w = 252;
-		int x = Config.hudX < 0 ? sw - w - 8 : Config.hudX;
+		int x = Config.hudX == -1 ? sw - w - 8 : Config.hudX;
 		int y = Config.hudY;
 		int pad = 8;
 		List<String> entrants = s.entrants();
@@ -150,7 +150,7 @@ public final class GiveawayHud {
 		if (left <= 0) return;
 		double a = Math.min(1.0, left / 400.0);
 		String text = "+ " + s.popupName + " joined";
-		int w = 188, x = Config.hudX < 0 ? sw - w - 8 : Config.hudX, y = widgetBottom + 5;
+		int w = 188, x = Config.hudX == -1 ? sw - w - 8 : Config.hudX, y = widgetBottom + 5;
 		c.fill(x, y, x + w, y + 16, G.alpha(0xFF1E3A1E, 0.85 * a));
 		c.outline(x, y, w, 16, G.alpha(0xFF55FF55, a));
 		c.text(G.cut(c, text, w - 10), x + 5, y + 4, G.alpha(0xFFFFFFFF, Math.max(0.2, a)));
@@ -159,8 +159,8 @@ public final class GiveawayHud {
 	// ---- game arena in the middle of the screen ----
 	private static void drawArena(Canvas c, Session s, int sw, int sh) {
 		int aw = (int) (Math.min(sw * 0.66, 580) * Config.arenaScale), ah = (int) (Math.min(sh * 0.68, 350) * Config.arenaScale);
-		int ax = Config.arenaX < 0 ? (sw - aw) / 2 : Config.arenaX;
-		int ay = Config.arenaY < 0 ? (sh - ah) / 2 : Config.arenaY;
+		int ax = Config.arenaX == -1 ? (sw - aw) / 2 : Config.arenaX;
+		int ay = Config.arenaY == -1 ? (sh - ah) / 2 : Config.arenaY;
 		c.fill(ax - 2, ay - 2, ax + aw + 2, ay + ah + 2, Config.lookPanel);
 		c.fill(ax, ay, ax + aw, ay + ah, Config.lookBackground);
 		c.fill(ax, ay, ax + aw, ay + 3, Config.lookAccent);
