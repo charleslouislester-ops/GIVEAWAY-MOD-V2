@@ -125,7 +125,7 @@ public class DashboardScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Apply colours"), b -> applyAppearance()).bounds(x+250, y+132, 150, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Move arena"), b -> minecraft.gui.setScreen(new LayoutPositionScreen(LayoutPositionScreen.Target.ARENA))).bounds(x, y + 184, 130, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Arena −"), b -> { Config.arenaScale = Math.max(.5, Config.arenaScale - .05); Config.save(); }).bounds(x, y + 214, 100, 22).build());
-            addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.5, Config.arenaScale + .05); Config.save(); }).bounds(x + 108, y + 214, 100, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Arena +"), b -> { Config.arenaScale = Math.min(1.2, Config.arenaScale + .05); Config.save(); }).bounds(x + 108, y + 214, 100, 22).build());
             addRenderableWidget(Button.builder(Component.literal("Reset arena"), b -> { Config.arenaX = -1; Config.arenaY = -1; Config.arenaScale = 1; Config.save(); }).bounds(x, y + 244, 130, 22).build());
         }
 
