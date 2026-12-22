@@ -119,6 +119,17 @@ public final class GiveawayHud {
 			? "+" + (entrants.size() - visible) + " more  •  " + entrants.size() + " joined"
 			: entrants.size() + " joined";
 		c.text(footer, x + w - pad - c.textWidth(footer), footerY, 0xFF9E91B4);
+
+		long flashLeft = s.endFlashUntilMs - System.currentTimeMillis();
+		if (flashLeft > 0) {
+			double pulse = 0.5 + 0.5 * Math.sin((1_000 - flashLeft) / 85.0);
+			int alpha = (int) (0x35 + 0x55 * pulse);
+			int red = (alpha << 24) | 0x00FF3030;
+			c.fill(x - 3, y - 3, x + w + 3, y, red);
+			c.fill(x - 3, y + h, x + w + 3, y + h + 3, red);
+			c.fill(x - 3, y, x, y + h, red);
+			c.fill(x + w, y, x + w + 3, y + h, red);
+		}
 		return y + h;
 	}
 
