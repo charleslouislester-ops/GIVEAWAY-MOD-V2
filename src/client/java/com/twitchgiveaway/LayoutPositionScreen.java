@@ -19,7 +19,7 @@ public final class LayoutPositionScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int by = this.height - 108;
+        int by = this.height - 72;
         addRenderableWidget(Button.builder(Component.literal("↑"), b -> moveBy(0, -8)).bounds(cx - 13, by - 24, 26, 22).build());
         addRenderableWidget(Button.builder(Component.literal("←"), b -> moveBy(-8, 0)).bounds(cx - 41, by, 26, 22).build());
         addRenderableWidget(Button.builder(Component.literal("↓"), b -> moveBy(0, 8)).bounds(cx - 13, by, 26, 22).build());
@@ -28,11 +28,11 @@ public final class LayoutPositionScreen extends Screen {
 
     private void moveBy(int dx, int dy) {
         if (target == Target.HUD) {
-            Config.hudX = Math.max(0, Math.min(this.width - 252, hudLeft() + dx));
-            Config.hudY = Math.max(0, Math.min(this.height - 74, Config.hudY + dy));
+            Config.hudX = hudLeft() + dx;
+            Config.hudY += dy;
         } else if (target == Target.ARENA) {
-            Config.arenaX = Math.max(0, Math.min(this.width - arenaWidth(), arenaLeft() + dx));
-            Config.arenaY = Math.max(0, Math.min(this.height - arenaHeight(), arenaTop() + dy));
+            Config.arenaX = arenaLeft() + dx;
+            Config.arenaY = arenaTop() + dy;
         } else {
             Config.dashboardX += dx;
             Config.dashboardY += dy;
@@ -50,7 +50,7 @@ public final class LayoutPositionScreen extends Screen {
     private double hudLogicalX(double x) { return this.width / 2.0 + (x - this.width / 2.0) / Math.max(0.35, Config.hudScale); }
     private double hudLogicalY(double y) { return this.height / 2.0 + (y - this.height / 2.0) / Math.max(0.35, Config.hudScale); }
     private int panelLeft() { return (this.width - 340) / 2 + Config.dashboardX; }
-    private int panelTop() { return Math.max(4, (this.height - 414) / 2 + Config.dashboardY); }
+    private int panelTop() { return (this.height - 414) / 2 + Config.dashboardY; }
     private int hudLeft() { return Config.hudX < 0 ? this.width - 260 : Config.hudX; }
     private int arenaWidth() { return (int)(Math.min(this.width * 0.66, 580) * Config.arenaScale); }
     private int arenaHeight() { return (int)(Math.min(this.height * 0.68, 350) * Config.arenaScale); }
@@ -60,15 +60,10 @@ public final class LayoutPositionScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int sw = this.width, sh = this.height;
-        g.fill(0, 0, sw, sh, 0xB8000000);
-        g.fill(0, 0, sw, 3, 0xFFB46BFF);
-        g.text(this.font, "POSITION " + target.name(), sw / 2 - 62, 18, 0xFFFFD76A, true);
-        g.text(this.font, "Drag or use arrow keys to move. SHIFT + UP/DOWN changes size.", sw / 2 - 178, 36, 0xFFE5DDF0, false);
+        g.fill(0, 0, sw, sh, 0x99000000);
         if (target == Target.PANEL) drawPanel(g, 0xF2100D1B, 0xFFB46BFF);
         else if (target == Target.ARENA) drawArena(g, 0xF20C0A16, 0xFFB46BFF);
         else drawHud(g, 0xF2100D1B, 0xFFB46BFF);
-        g.text(this.font, "PANEL " + Math.round(Config.dashboardScale * 100) + "%   •   ARENA " + Math.round(Config.arenaScale * 100) + "%   •   HUD " + Math.round(Config.hudScale * 100) + "%", 12, sh - 30, 0xFFCCCCCC, false);
-        g.text(this.font, "USE THE ON-SCREEN ARROWS OR KEYBOARD ARROWS  •  SHIFT + UP/DOWN: RESIZE", 12, sh - 17, 0xFFFFD76A, false);
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
@@ -79,11 +74,6 @@ public final class LayoutPositionScreen extends Screen {
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, y+3, edge);
         g.outline(x, y, w, h, edge);
-        g.text(this.font, "✦ TWITCH GIVEAWAY DASHBOARD", x+12, y+14, target == Target.PANEL ? 0xFFCC9BFF : 0x99CC9BFF, true);
-        g.text(this.font, "Twitch channel  •  Prize  •  Join time", x+12, y+38, 0xFFAAA0B8, false);
-        g.text(this.font, "GAME SELECTION", x+12, y+72, 0xFFAAA0B8, false);
-        g.text(this.font, "Start giveaway       Start game       Cancel", x+12, y+h-40, 0xFFAAA0B8, false);
-        if (target == Target.PANEL) g.text(this.font, "DRAG PANEL", x+12, y+55, 0xFFFFD76A, true);
     }
 
     private void drawArena(GuiGraphicsExtractor g, int fill, int edge) {
@@ -94,23 +84,20 @@ public final class LayoutPositionScreen extends Screen {
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
         g.outline(x, y, w, h, edge);
-        g.text(this.font, "GAME ARENA  •  " + Session.I.gameName(), x+10, y+10, target == Target.ARENA ? 0xFFE8D9FF : 0x668E8E8E, false);
-        for (int i=1;i<8;i++) g.fill(x+w*i/8, y+22, x+w*i/8+1, y+h-8, target == Target.ARENA ? 0x334F91B5 : 0x182F91B5);
-        if (target == Target.ARENA) g.text(this.font, "DRAG ARENA", x+10, y+27, 0xFFFFD76A, true);
+        for (int i=1;i<8;i++) g.fill(x+w*i/8, y+8, x+w*i/8+1, y+h-8, 0x183F91B5);
     }
 
     private void drawHud(GuiGraphicsExtractor g, int fill, int edge) {
         int x = (int)Math.round(this.width/2.0 + (hudLeft()-this.width/2.0)*Config.hudScale);
         int y = (int)Math.round(this.height/2.0 + (Config.hudY-this.height/2.0)*Config.hudScale);
         int w = (int)(252*Config.hudScale), h = (int)(66*Config.hudScale);
-        g.fill(x-4, y-4, x+w+4, y+h+4, target == Target.HUD ? 0x663FCF91 : 0x333FCF91);
+        g.fill(x-4, y-4, x+w+4, y+h+4, 0x553FCF91);
         g.fill(x, y, x+w, y+h, fill);
         g.fill(x, y, x+w, 3, edge);
         g.outline(x, y, w, h, edge);
-        g.text(this.font, "✦ TWITCH GIVEAWAY", x+10, y+10, target == Target.HUD ? 0xFFCC9BFF : 0x77CC9BFF, true);
-        g.text(this.font, "GAME  " + Session.I.gameName(), x+10, y+26, 0xFFE8D9FF, false);
-        g.text(this.font, "VIEWERS JOINED  " + Session.I.joined(), x+10, y+42, 0xFF72DFFF, false);
-        if (target == Target.HUD) g.text(this.font, "DRAG HUD", x+10, y+55, 0xFFFFD76A, true);
+        g.text(this.font, Config.giveawayTitle.toUpperCase(), x+10, y+10, 0xFFCC9BFF, true);
+        g.text(this.font, Session.I.gameName(), x+10, y+26, 0xFFE8D9FF, false);
+        g.text(this.font, Session.I.joined() + " joined", x+10, y+42, 0xFF72DFFF, false);
     }
 
     @Override
@@ -152,11 +139,11 @@ public final class LayoutPositionScreen extends Screen {
                 Config.dashboardY = (int)Math.round(panelY + 8 * scale - (this.height - 414) / 2.0);
             } else if (target==Target.HUD) {
                 mx=hudLogicalX(mx); my=hudLogicalY(my);
-                Config.hudX=Math.max(0,Math.min(this.width-188,(int)(mx-grabX)));
-                Config.hudY=Math.max(0,Math.min(this.height-74,(int)(my-grabY)));
+                Config.hudX=(int)(mx-grabX);
+                Config.hudY=(int)(my-grabY);
             } else {
-                Config.arenaX=Math.max(0,Math.min(this.width-arenaWidth(),(int)(mx-grabX)));
-                Config.arenaY=Math.max(0,Math.min(this.height-arenaHeight(),(int)(my-grabY)));
+                Config.arenaX=(int)(mx-grabX);
+                Config.arenaY=(int)(my-grabY);
             }
             return true;
         }
