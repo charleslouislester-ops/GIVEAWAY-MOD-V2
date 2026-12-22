@@ -9,4 +9,6 @@ public interface Canvas {
 	int textWidth(String s);
 	/** Draw a tiny pixel-art avatar using the entrant's cached Minecraft skin. */
 	void playerPixelated(String name, int cx, int cy, int size, int fallbackColor);
+	void pushCamera(float zoom, float focusX, float focusY, float centerX, float centerY);
+	void popCamera();
 }
