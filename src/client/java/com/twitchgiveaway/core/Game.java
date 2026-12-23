@@ -188,8 +188,11 @@ public abstract class Game {
 		int h = s / 2;
 		if (playerIndex == winnerIndex && playerIndex >= 0) { winnerFocusX = cx; winnerFocusY = cy; }
 		String playerName = playerIndex >= 0 && playerIndex < n ? names[playerIndex] : nameForColor(color);
+		// Give each skin a tiny independent hop so the pixel characters feel alive while moving.
+		double phase = playerIndex >= 0 ? playerIndex * 1.71 : (playerName.hashCode() & 1023) * 0.006;
+		int bob = (int) Math.round(Math.sin(t * 8.0 + phase) * 1.5);
 		// Draw only the pixelated skin sprite: no coloured glow, backing dot, border, or sparkle.
-		c.playerPixelated(playerName, cx, cy, Math.max(8, s), color);
+		c.playerPixelated(playerName, cx, cy + bob, Math.max(8, s), color);
 	}
 
 	private String nameForColor(int color) {
